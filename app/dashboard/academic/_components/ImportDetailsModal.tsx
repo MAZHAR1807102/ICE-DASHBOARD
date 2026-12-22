@@ -6,7 +6,7 @@ import Modal from '../../../components/Modal';
 import { Badge, Button, cx, table } from '../../../components/ui';
 import { useToast } from '../../../components/Providers';
 import { supabase } from '../../../../utils/supabase';
-import { readRollSheetFile, type SheetDetails } from '../../../../utils/rollsheet-import';
+import { readRollSheetFile, type CsvSkipped, type SheetDetails } from '../../../../utils/rollsheet-import';
 import { sessionOf } from '../../../../utils/rollsheet';
 import type { Student } from '../../../../utils/types';
 
@@ -21,12 +21,14 @@ type Plan = { student: Student; sheet: SheetDetails; fill: Partial<Record<Field,
 
 const same = (a?: string | null, b?: string | null) => (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase();
 
-// Academic → Import details: fill Bangla names, parents' names and sessions from an existing roll sheet.
+// Academic → Import details: fill Bangla names, parents' names and sessions from an existing roll sheet
+// (.docx) or a CSV such as a Google Form's responses (matched by RU roll).
 export default function ImportDetailsModal({ students, onClose, onSaved }: { students: Student[]; onClose: () => void; onSaved: (msg: string) => void }) {
   const toast = useToast();
   const [fileName, setFileName] = useState('');
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [notFound, setNotFound] = useState<SheetDetails[]>([]);
+  const [skipped, setSkipped] = useState<CsvSkipped[]>([]);
   const [converted, setConverted] = useState(0);
   const [overwrite, setOverwrite] = useState<Set<string>>(new Set());
   const [rename, setRename] = useState<Set<string>>(new Set());
@@ -40,8 +42,12 @@ export default function ImportDetailsModal({ students, onClose, onSaved }: { stu
     setError('');
     setBusy(true);
     try {
-      const rows = await readRollSheetFile(file);
-      if (rows.length === 0) throw new Error('No students (10-digit roll + session) were found in this file.');
+      const { rows, skipped: badRows } = await readRollSheetFile(file);
+      if (rows.length === 0) {
+        throw new Error(file.name.toLowerCase().endsWith('.csv')
+          ? 'No rows with a 10-digit RU roll were found in this CSV.'
+          : 'No students (10-digit roll + session) were found in this file.');
+      }
       const byRoll = new Map(students.filter((s) => s.ru_id).map((s) => [s.ru_id!.trim(), s]));
       const next: Plan[] = [];
       const missing: SheetDetails[] = [];
@@ -62,6 +68,7 @@ export default function ImportDetailsModal({ students, onClose, onSaved }: { stu
       });
       setPlans(next.filter((p) => Object.keys(p.fill).length || Object.keys(p.differs).length || p.nameDiffers));
       setNotFound(missing);
+      setSkipped(badRows);
       setConverted(next.filter((p) => p.sheet.fromBijoy && (p.fill.name_bn || p.differs.name_bn)).length);
       setOverwrite(new Set());
       setRename(new Set());
@@ -99,13 +106,14 @@ export default function ImportDetailsModal({ students, onClose, onSaved }: { stu
   };
 
   return (
-    <Modal title="Import details from a roll sheet" description="Fill in Bangla names, parents' names and sessions from an RU roll sheet you already have (.docx)." size="xl" onClose={onClose}>
+    <Modal title="Import details" description="Fill in Bangla names, parents' names and sessions from an RU roll sheet (.docx) or a CSV, such as a Google Form's responses. Students are matched by RU roll." size="xl" onClose={onClose}>
       <div className="space-y-4">
         <label className={cx('flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 px-6 py-8 text-center hover:border-indigo-400 hover:bg-indigo-50/40', busy && 'pointer-events-none opacity-60')}>
           <FileUp className="size-7 text-indigo-500" aria-hidden />
-          <span className="font-semibold text-slate-900">{fileName ? `Read: ${fileName} — choose another` : 'Choose a roll sheet (.docx)'}</span>
+          <span className="font-semibold text-slate-900">{fileName ? `Read: ${fileName} — choose another` : 'Choose a roll sheet (.docx) or a CSV'}</span>
+          <span className="text-xs text-slate-500">CSV: needs an RU roll column and a Bangla name column (e.g. &quot;Name (in Bangla)&quot;). From Google Forms / Sheets: File → Download → CSV.</span>
           <span className="text-xs text-slate-500">Old .doc files: open in Word → Save As → Word Document (.docx)</span>
-          <input type="file" accept=".docx,.doc" className="hidden" onChange={handleFile} />
+          <input type="file" accept=".docx,.doc,.csv" className="hidden" onChange={handleFile} />
         </label>
         {error && <p className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-sm text-rose-700 ring-1 ring-rose-200"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />{error}</p>}
 
@@ -134,7 +142,7 @@ export default function ImportDetailsModal({ students, onClose, onSaved }: { stu
                           {p.nameDiffers && (
                             <label className="mt-1 flex items-start gap-1.5 text-xs text-amber-800">
                               <input type="checkbox" checked={rename.has(p.student.id)} onChange={() => toggle(rename, setRename, p.student.id)} className="mt-0.5 size-3.5" />
-                              Use RU spelling: <b>{p.sheet.name}</b>
+                              Use the file&apos;s spelling: <b>{p.sheet.name}</b>
                             </label>
                           )}
                         </td>
@@ -165,7 +173,12 @@ export default function ImportDetailsModal({ students, onClose, onSaved }: { stu
                 </table>
               </div>
             )}
-            {notFound.length > 0 && <p className="text-xs text-slate-500">Not in the system: {notFound.map((n) => n.roll).join(', ')}</p>}
+            {notFound.length > 0 && <p className="text-xs text-slate-500">Not in the system: {notFound.map((n) => (n.name ? `${n.roll} (${n.name})` : n.roll)).join(', ')}</p>}
+            {skipped.length > 0 && (
+              <p className="text-xs text-amber-700">
+                Skipped — not a 10-digit RU roll: {skipped.map((r) => `line ${r.line}${r.name ? ` (${r.name})` : ''}${r.roll ? `: "${r.roll}"` : ''}`).join(', ')}
+              </p>
+            )}
             <Button icon={Save} loading={busy} disabled={updates.length === 0} onClick={apply} className="w-full">
               Update {updates.length} students
             </Button>
