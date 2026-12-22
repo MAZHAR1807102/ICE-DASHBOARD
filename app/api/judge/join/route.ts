@@ -1,6 +1,7 @@
 import { randomBytes } from 'crypto';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '../../../../utils/supabase-admin';
+import { WRONG_PASSWORD_LIMIT, WRONG_PASSWORD_WINDOW, clientIp, rateLimit } from '../../../../utils/rate-limit';
 import { createClient } from '../../../../utils/supabase-server';
 import { signedInStudent, studentRoll } from '../../../../utils/mcq-server';
 import { normaliseRoll, participantByToken, testView } from '../../../../utils/judge-server';
@@ -30,7 +31,17 @@ export async function POST(request: Request) {
     if (!name) return fail('Enter your name.');
     if (!/^[A-Za-z0-9-]{3,30}$/.test(roll)) return fail('Enter your roll (letters and digits only).');
   }
-  if (!ownSemester && body.password !== test.password) return fail('The test password is not correct.', 403);
+  if (!ownSemester) {
+    // Password guessing: after too many wrong tries from one network, stop checking for a while.
+    const key = `join:judge:${test.id}:${clientIp(request)}`;
+    if ((await rateLimit(admin, key, WRONG_PASSWORD_WINDOW, 0)) >= WRONG_PASSWORD_LIMIT) {
+      return fail('Too many wrong passwords from this network. Wait 10 minutes and try again.', 429);
+    }
+    if (body.password !== test.password) {
+      await rateLimit(admin, key, WRONG_PASSWORD_WINDOW);
+      return fail('The test password is not correct.', 403);
+    }
+  }
 
   const { data: existing } = await admin.from('judge_participants').select('id, token, blocked').eq('test_id', test.id).eq('roll', roll).maybeSingle();
   if (existing) {

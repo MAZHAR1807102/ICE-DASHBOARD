@@ -1,6 +1,7 @@
 import { randomBytes } from 'crypto';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '../../../../utils/supabase-admin';
+import { WRONG_PASSWORD_LIMIT, WRONG_PASSWORD_WINDOW, clientIp, rateLimit } from '../../../../utils/rate-limit';
 import { createClient } from '../../../../utils/supabase-server';
 import { attemptByToken, currentView, normaliseRoll, signedInStudent, studentRoll, type AttemptRow } from '../../../../utils/mcq-server';
 import { shuffledOrder, type McqExam } from '../../../../utils/mcq';
@@ -30,7 +31,17 @@ export async function POST(request: Request) {
     if (!name) return fail('Enter your name.');
     if (!/^[A-Za-z0-9-]{3,30}$/.test(roll)) return fail('Enter your roll (letters and digits only).');
   }
-  if (!ownSemester && body.password !== exam.password) return fail('The exam password is not correct.', 403);
+  if (!ownSemester) {
+    // Password guessing: after too many wrong tries from one network, stop checking for a while.
+    const key = `join:mcq:${exam.id}:${clientIp(request)}`;
+    if ((await rateLimit(admin, key, WRONG_PASSWORD_WINDOW, 0)) >= WRONG_PASSWORD_LIMIT) {
+      return fail('Too many wrong passwords from this network. Wait 10 minutes and try again.', 429);
+    }
+    if (body.password !== exam.password) {
+      await rateLimit(admin, key, WRONG_PASSWORD_WINDOW);
+      return fail('The exam password is not correct.', 403);
+    }
+  }
 
   const { data: existing } = await admin.from('mcq_attempts').select('*, mcq_exams(*)').eq('exam_id', exam.id).eq('roll', roll).maybeSingle<AttemptRow>();
   if (existing) {

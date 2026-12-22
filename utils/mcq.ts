@@ -76,7 +76,9 @@ export type FinishedAttempt = {
   total: number;
   auto: boolean;
   submittedAt: string;
-  review: (ShownQuestion & { answer: number | null; picked: number | null })[];
+  // The correct answers, only once the HOD has closed the exam (null until then), so nobody who
+  // finished early can pass the answer key to people still sitting it.
+  review: (ShownQuestion & { answer: number | null; picked: number | null })[] | null;
 };
 // …or, in strict mode after leaving the page twice, nothing until the HOD unblocks them.
 export type BlockedAttempt = { state: 'blocked'; title: string };

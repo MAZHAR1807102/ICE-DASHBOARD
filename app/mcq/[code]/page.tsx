@@ -295,8 +295,9 @@ function QuestionView({ q, n, src, children }: { q: ShownQuestion; n: number; sr
 function Result({ result, token }: { result: FinishedAttempt; token: string | null }) {
   const [showAll, setShowAll] = useState(false);
   const pct = result.total ? Math.round((result.score / result.total) * 100) : 0;
-  const wrong = result.review.filter((q) => q.picked !== q.answer).length;
-  const items = result.review.map((q, i) => ({ ...q, n: i + 1 })).filter((q) => showAll || q.picked !== q.answer);
+  const review = result.review ?? [];
+  const wrong = review.filter((q) => q.picked !== q.answer).length;
+  const items = review.map((q, i) => ({ ...q, n: i + 1 })).filter((q) => showAll || q.picked !== q.answer);
 
   return (
     <div className="space-y-4">
@@ -308,6 +309,11 @@ function Result({ result, token }: { result: FinishedAttempt; token: string | nu
         </div>
       </Card>
 
+      {!result.review ? (
+        <Card className="p-5 text-center text-sm text-slate-600">
+          The correct answers are shown here after the exam is closed. Open this page again then to review your answers.
+        </Card>
+      ) : <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold text-slate-900">{showAll ? 'All questions' : wrong ? `Review: ${wrong} wrong or unanswered` : 'All answers correct 🎉'}</h2>
         <Button size="sm" variant="secondary" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Show only mistakes' : 'Show all questions'}</Button>
@@ -342,6 +348,7 @@ function Result({ result, token }: { result: FinishedAttempt; token: string | nu
           </li>
         ))}
       </ol>
+      </>}
     </div>
   );
 }

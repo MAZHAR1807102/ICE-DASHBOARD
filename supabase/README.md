@@ -242,3 +242,17 @@ submit or rejoin (`/api/mcq/*`); the HOD unblocks in **Results → Unblock** (th
 warnings reset, the record stays). Strict MCQ pages also block copying the questions.
 Student portal: **Online tests** tab (own portal only, not "View as student") lists open MCQ exams and
 coding tests for the semester and past results (`/api/mcq/mine`, `/api/judge/mine`).
+
+# Rate limits (017)
+
+Can run before or after deploying the matching code: until it runs, the app works as before, just without
+the limits (each request logs "rate limit unavailable").
+
+1. Supabase → SQL Editor → run `migrations/017_rate_limits.sql`.
+
+Adds `rate_limits` (no access for anon / signed-in users) and `rate_limit()` (service role only), used by:
+- **Joining an MCQ exam or a coding test** with its password: after 20 wrong passwords from one network for
+  one exam/test within 10 minutes, password checks stop for the rest of that window (signed-in students of
+  the exam's semester need no password and are never limited).
+- **/teacher-login "email me a link"**: at most 10 requests an hour per network and 3 per 15 minutes per
+  address; past that the form gives its usual answer but sends nothing.

@@ -42,7 +42,8 @@ export function attemptView(attempt: AttemptRow): AttemptView {
       state: 'done', title: exam.title, name: attempt.name, roll: attempt.roll,
       score: attempt.score ?? 0, total: attempt.total ?? exam.questions.length,
       auto: attempt.auto_submitted, submittedAt: attempt.submitted_at,
-      review: questions.map((q, k) => ({ ...shownQuestion(q), answer: q.answer, picked: picks[k] })),
+      // Never while the exam is open: the answer key would reach people still taking it.
+      review: exam.status === 'closed' ? questions.map((q, k) => ({ ...shownQuestion(q), answer: q.answer, picked: picks[k] })) : null,
     };
   }
   return {
