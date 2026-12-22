@@ -20,7 +20,6 @@ type Info = {
 const tokenKey = (code: string) => `mcq.${code}`;
 const readToken = (code: string) => { try { return localStorage.getItem(tokenKey(code)); } catch { return null; } };
 const saveToken = (code: string, token: string) => { try { localStorage.setItem(tokenKey(code), token); } catch { /* private mode */ } };
-const forgetToken = (code: string) => { try { localStorage.removeItem(tokenKey(code)); } catch { /* private mode */ } };
 
 const post = (url: string, body: unknown) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => ({})) }));
@@ -51,12 +50,13 @@ export default function McqExamPage() {
   }, [code]);
 
   // Strict mode, second time: logged out of the portal and off this exam until the HOD unblocks them.
+  // The attempt's token stays on this device (the server refuses it while blocked), so once the HOD
+  // unblocks them, opening the link again here resumes the attempt instead of "another device".
   const blockedOut = useCallback(() => {
-    forgetToken(code);
     setToken(null);
     setView({ state: 'blocked', title: info?.title ?? '' });
     supabase.auth.signOut().catch(() => {});
-  }, [code, info?.title]);
+  }, [info?.title]);
 
   const started = (t: string, v: AttemptView) => {
     saveToken(code, t);

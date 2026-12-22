@@ -66,14 +66,15 @@ export default function JudgeTestPage() {
     }).catch(() => setError('Could not load this test. Check your internet connection.'));
   }, [code]);
 
-  // Blocked: logged out of the portal and off this test until the HOD unblocks them.
+  // Blocked: logged out of the portal and off this test until the HOD unblocks them. The token stays on
+  // this device (the server refuses it while blocked), so after the HOD unblocks them, opening the link
+  // again here resumes the test instead of "another device".
   const blockedOut = useCallback(async () => {
-    saveToken(code, null);
     setBlocked(true);
     setView(null);
     setToken(null);
     await supabase.auth.signOut().catch(() => {});
-  }, [code]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">

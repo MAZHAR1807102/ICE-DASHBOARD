@@ -35,6 +35,7 @@ export function BlockedNotice({ what }: { what: string }) {
       <div className="space-y-2 p-6 text-center text-sm text-slate-600">
         <p>You left the {what} page a second time, so you were logged out and blocked.</p>
         <p>Only the <b>HOD</b> can unblock you. Contact your teacher or the department.</p>
+        <p>Once you are unblocked, open the {what} link again <b>on this same device and browser</b> to continue.</p>
       </div>
     </Card>
   );
