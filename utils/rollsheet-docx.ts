@@ -48,7 +48,7 @@ type Block = { entry: RollEntry; index: number; lines: Line[] };
 
 export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> {
   const d = await import('docx');
-  const { AlignmentType, BorderStyle, Document, Footer, Header, HeightRule, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, UnderlineType, VerticalAlign, VerticalMergeType, WidthType } = d;
+  const { AlignmentType, BorderStyle, Document, Footer, Header, HeightRule, ImageRun, Packer, Paragraph, Table, TableCell, TableLayoutType, TableRow, TextRun, UnderlineType, VerticalAlign, VerticalMergeType, WidthType } = d;
 
   const logo: ArrayBuffer = opts.logo ?? (await fetch("/roll-sheet/ice-logo.png").then((r) => r.arrayBuffer()));
   const run = (text: string, o: { bold?: boolean; size?: number; italics?: boolean; underline?: boolean } = {}) =>
@@ -61,7 +61,7 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
       children: typeof text === 'string' ? [run(text, o)] : text,
     });
 
-  const cell = (children: InstanceType<typeof Paragraph>[], i: number, o: { merge?: 'restart' | 'continue'; span?: number; shade?: boolean } = {}) =>
+  const cell = (children: InstanceType<typeof Paragraph>[], i: number, o: { merge?: 'restart' | 'continue'; span?: number } = {}) =>
     new TableCell({
       children,
       width: { size: o.span ? WIDTHS[i] + WIDTHS[i + 1] : WIDTHS[i], type: WidthType.DXA },
@@ -69,7 +69,6 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
       verticalMerge: o.merge === 'restart' ? VerticalMergeType.RESTART : o.merge === 'continue' ? VerticalMergeType.CONTINUE : undefined,
       verticalAlign: VerticalAlign.CENTER,
       margins: { top: 40, bottom: 40, left: 70, right: 70 },
-      shading: o.shade ? { fill: 'F2F2F2' } : undefined,
     });
 
   const subjectsByCode = new Map(opts.subjects.map((s) => [s.course_code, s]));
@@ -129,29 +128,29 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
   if (page.length) pages.push(page);
 
   // ---------- table heading (on every page; repeated by Word too if a page ever overflows) ----------
-  const h = (text: string) => [para(text, { bold: true, center: true })];
+  const h = (text: string) => [para(text, { bold: true, center: true, size: 20 })];
   const headerRows = () => [
     new TableRow({
       tableHeader: true,
       children: [
-        cell(h('SL No'), 0, { merge: 'restart', shade: true }),
-        cell(h('Student Roll'), 1, { merge: 'restart', shade: true }),
-        cell(h('Session'), 2, { merge: 'restart', shade: true }),
-        cell(h('Name Of The Examines, Mother`s & Father`s Name'), 3, { merge: 'restart', shade: true }),
-        cell(h('Name Of The Subject'), 4, { merge: 'restart', shade: true }),
-        cell(h('Marks Distribution (Theory)'), 5, { span: 2, shade: true }),
+        cell(h('SL No'), 0, { merge: 'restart' }),
+        cell(h('Student Roll'), 1, { merge: 'restart' }),
+        cell(h('Session'), 2, { merge: 'restart' }),
+        cell(h('Name Of The Examines, Mother`s & Father`s Name'), 3, { merge: 'restart' }),
+        cell(h('Name Of The Subject'), 4, { merge: 'restart' }),
+        cell(h('Marks Distribution (Theory)'), 5, { span: 2 }),
       ],
     }),
     new TableRow({
       tableHeader: true,
       children: [
-        cell([para('')], 0, { merge: 'continue', shade: true }),
-        cell([para('')], 1, { merge: 'continue', shade: true }),
-        cell([para('')], 2, { merge: 'continue', shade: true }),
-        cell([para('')], 3, { merge: 'continue', shade: true }),
-        cell([para('')], 4, { merge: 'continue', shade: true }),
-        cell(h('Credit'), 5, { shade: true }),
-        cell(h('Marks'), 6, { shade: true }),
+        cell([para('')], 0, { merge: 'continue' }),
+        cell([para('')], 1, { merge: 'continue' }),
+        cell([para('')], 2, { merge: 'continue' }),
+        cell([para('')], 3, { merge: 'continue' }),
+        cell([para('')], 4, { merge: 'continue' }),
+        cell(h('Credit'), 5, {}),
+        cell(h('Marks'), 6, {}),
       ],
     }),
   ];
@@ -186,32 +185,59 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
   const border = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
   const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
 
-  // ---------- letterhead ----------
+  // ---------- letterhead (as on the department's sheets) ----------
+  // English name and address on the left, the logo and code in the middle, Bangla on the right,
+  // then a double green rule. A borderless table so it stays put in Word.
+  const GREEN = '008000';
+  const hrun = (text: string, o: { font?: string; size: number; bold?: boolean; color?: string; scale?: number }) =>
+    new TextRun({ text, font: o.font ?? (BANGLA.test(text) ? BN_FONT : EN_FONT), size: o.size, bold: o.bold, color: o.color, scale: o.scale });
+  const hpara = (runs: (InstanceType<typeof TextRun> | InstanceType<typeof ImageRun>)[], align: 'left' | 'center' | 'right' = 'left') =>
+    new Paragraph({ alignment: align === 'center' ? AlignmentType.CENTER : align === 'right' ? AlignmentType.RIGHT : AlignmentType.LEFT, spacing: { before: 0, after: 0 }, children: runs });
+  const HEAD_COLS = [4700, 500, 900, 500, 4560]; // 11160 twips, a little past the text margins
+  const hcell = (children: InstanceType<typeof Paragraph>[], from: number, o: { span?: number; merge?: 'restart' | 'continue'; align?: 'top' | 'center' | 'bottom' } = {}) =>
+    new TableCell({
+      children,
+      width: { size: HEAD_COLS.slice(from, from + (o.span ?? 1)).reduce((a, b) => a + b, 0), type: WidthType.DXA },
+      columnSpan: o.span,
+      verticalMerge: o.merge === 'restart' ? VerticalMergeType.RESTART : o.merge === 'continue' ? VerticalMergeType.CONTINUE : undefined,
+      verticalAlign: o.align === 'top' ? VerticalAlign.TOP : o.align === 'bottom' ? VerticalAlign.BOTTOM : VerticalAlign.CENTER,
+      margins: { top: 0, bottom: 0, left: 40, right: 40 },
+    });
   const letterhead = new Table({
-    width: { size: 10466, type: WidthType.DXA },
-    columnWidths: [1100, 7766, 1600],
-    borders: { top: none, bottom: { style: BorderStyle.SINGLE, size: 12, color: '1F7A3A' }, left: none, right: none, insideHorizontal: none, insideVertical: none },
-    rows: [new TableRow({
-      children: [
-        new TableCell({
-          width: { size: 1100, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
-          children: [new Paragraph({ children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 46, height: 64 } })] })],
-        }),
-        new TableCell({
-          width: { size: 7766, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
-          children: [
-            para('ইম্পেরিয়াল কলেজ অব ইঞ্জিনিয়ারিং', { bold: true, size: 26, center: true }),
-            para('রাজশাহী বিশ্ববিদ্যালয় অধিভুক্ত কলেজ · যশোর রোড, বৈকালী, খুলনা-৯০০০।', { size: 18, center: true }),
-            para('IMPERIAL COLLEGE OF ENGINEERING', { bold: true, size: 28, center: true }),
-            para('Affiliated With University of Rajshahi · Jessore Road Baikaly, Khulna-9000.', { size: 18, center: true }),
-          ],
-        }),
-        new TableCell({
-          width: { size: 1600, type: WidthType.DXA }, verticalAlign: VerticalAlign.TOP,
-          children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [run('Code No- 385', { bold: true, size: 18 })] })],
-        }),
-      ],
-    })],
+    width: { size: 11160, type: WidthType.DXA },
+    columnWidths: HEAD_COLS,
+    indent: { size: -347, type: WidthType.DXA },
+    layout: TableLayoutType.FIXED,
+    borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none },
+    rows: [
+      new TableRow({
+        children: [
+          hcell([hpara([hrun('IMPERIAL COLLEGE OF ENGINEERING', { font: 'Arial Narrow', size: 34, bold: true, color: GREEN, scale: 85 })])], 0, { span: 2, align: 'bottom' }),
+          hcell([hpara([new ImageRun({ type: 'png', data: logo, transformation: { width: 44, height: 61 } })], 'center')], 2, { merge: 'restart', align: 'top' }),
+          hcell([hpara([hrun('ইম্পেরিয়াল কলেজ অব ইঞ্জিনিয়ারিং', { size: 28, bold: true, color: GREEN, scale: 88 })], 'right')], 3, { span: 2, align: 'bottom' }),
+        ],
+      }),
+      new TableRow({
+        children: [
+          hcell([hpara([hrun('Affiliated College of Rajshahi University', { size: 28 })])], 0, { span: 2 }),
+          hcell([hpara([])], 2, { merge: 'continue' }),
+          hcell([hpara([hrun('রাজশাহী বিশ্ববিদ্যালয় অধিভুক্ত কলেজ', { size: 24 })], 'right')], 3, { span: 2 }),
+        ],
+      }),
+      new TableRow({
+        children: [
+          hcell([hpara([hrun('Jashore Road Baikaly, Khulna-9000.', { size: 28 })])], 0),
+          hcell([hpara([hrun('Code No- 385', { size: 28, bold: true })], 'center')], 1, { span: 3, align: 'bottom' }),
+          hcell([hpara([hrun('যশোর রোড, বৈকালী, খুলনা-৯০০০।', { size: 24 })], 'right')], 4),
+        ],
+      }),
+    ],
+  });
+  const headRule = new Paragraph({
+    spacing: { before: 0, after: 0 },
+    indent: { left: -347, right: -93 },
+    border: { bottom: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 24, color: GREEN, space: 1 } },
+    children: [new TextRun({ text: '', size: 8 })],
   });
 
   const doc = new Document({
@@ -222,10 +248,10 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
       properties: {
         page: {
           size: { width: 11906, height: 16838 },
-          margin: { top: 2050, bottom: 700, left: 720, right: 720, header: 300, footer: 288 },
+          margin: { top: 2050, bottom: 700, left: 720, right: 720, header: 250, footer: 288 },
         },
       },
-      headers: { default: new Header({ children: [letterhead] }) },
+      headers: { default: new Header({ children: [letterhead, headRule] }) },
       footers: {
         default: new Footer({
           children: [para('Web: www.imperial.edu.bd   email: icekhulna@gmail.com   Phone: 041-763509, Cell: 01711383995', { size: 16, center: true })],
