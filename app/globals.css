@@ -1,14 +1,90 @@
 @import "tailwindcss";
 
-/* The portal is a light-theme app: every page sets its own light surfaces, so the
-   page itself must not flip to dark when the device is in dark mode. */
+/* Look: "flight deck" — icy cyan surfaces, deep slate-teal ink, electric yellow accents, sharp
+   corners, hairlines and small technical labels. The Tailwind palettes the pages already use are
+   retuned here (slate = cool grey-teal, indigo = ink, violet/purple = petrol, sky = cyan), so every
+   page takes the look without changing its classes. Green / red / amber keep their meaning.
+   The portal is a light-theme app: the page must not flip to dark in the device's dark mode. */
 :root {
   color-scheme: light;
-  --background: #f8fafc; /* slate-50 */
-  --foreground: #0f172a; /* slate-900 */
+  --background: #e6f2f5; /* slate-50 */
+  --foreground: #19292d; /* slate-900 */
+  --volt: #f2ea1d;
+  --ink: #213f46;
   /* Motion: one set of curves for the whole portal, so everything moves the same way. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* fast start, soft landing */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* a small overshoot */
+}
+
+@theme {
+  --color-slate-50: #e6f2f5;
+  --color-slate-100: #d7eaef;
+  --color-slate-200: #c2dbe1;
+  --color-slate-300: #a3c3cb;
+  --color-slate-400: #7b9ba3;
+  --color-slate-500: #587780;
+  --color-slate-600: #415e66;
+  --color-slate-700: #31484f;
+  --color-slate-800: #23363b;
+  --color-slate-900: #19292d;
+  --color-slate-950: #0e191c;
+
+  --color-indigo-50: #e2f0f3;
+  --color-indigo-100: #cbe3e9;
+  --color-indigo-200: #a3ccd5;
+  --color-indigo-300: #76adb9;
+  --color-indigo-400: #4b8694;
+  --color-indigo-500: #2e6472;
+  --color-indigo-600: #213f46;
+  --color-indigo-700: #1a333a;
+  --color-indigo-800: #14292e;
+  --color-indigo-900: #0f1f23;
+  --color-indigo-950: #091417;
+
+  --color-violet-50: #e4f2f1;
+  --color-violet-100: #cbe6e4;
+  --color-violet-200: #9ccfca;
+  --color-violet-300: #6cb2ac;
+  --color-violet-400: #43908b;
+  --color-violet-500: #2d736f;
+  --color-violet-600: #245c59;
+  --color-violet-700: #1d4a48;
+  --color-violet-800: #173b3a;
+  --color-violet-900: #11302f;
+  --color-violet-950: #0a1c1c;
+  --color-purple-50: #e4f2f1;
+  --color-purple-100: #cbe6e4;
+  --color-purple-200: #9ccfca;
+  --color-purple-500: #2d736f;
+  --color-purple-600: #245c59;
+  --color-purple-700: #1d4a48;
+
+  --color-sky-50: #e3f4f8;
+  --color-sky-100: #c9e9f1;
+  --color-sky-200: #9dd6e4;
+  --color-sky-300: #68bcd2;
+  --color-sky-400: #3aa1bb;
+  --color-sky-500: #1f86a1;
+  --color-sky-600: #186b82;
+  --color-sky-700: #15576a;
+  --color-sky-800: #134756;
+  --color-sky-900: #113b47;
+
+  /* The accent. */
+  --color-volt-200: #fbf7a8;
+  --color-volt-300: #f8f26c;
+  --color-volt-400: #f5ee3c;
+  --color-volt-500: #f2ea1d;
+  --color-volt-600: #d2c70c;
+  --color-fuchsia-500: #f2ea1d;
+
+  /* Sharp, technical corners. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
 }
 
 @theme inline {
@@ -16,6 +92,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-saira), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
   --animate-fade-in: fade-in 200ms var(--ease-out);
   --animate-fade-out: fade-out 180ms ease-in forwards;
@@ -94,13 +171,37 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-::selection { background: #c7d2fe; color: #1e1b4b }
+::selection { background: var(--volt); color: var(--ink) }
+
+/* Headings in the squared, technical display face. */
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em }
 
 /* Keyboard focus is always visible; mouse clicks don't leave rings behind. */
 :focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--volt);
 }
+
+/* ---------- Flight-deck details ---------- */
+/* Faint dot grid, as on the reference boards. */
+.hud-grid {
+  background-image: radial-gradient(rgba(33, 63, 70, 0.13) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+/* Small uppercase label ("ENGINE CORE OBS"). */
+.hud-label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #587780 }
+/* Corner brackets on a panel. */
+.hud-corners { position: relative }
+.hud-corners::before, .hud-corners::after {
+  content: ''; position: absolute; width: 9px; height: 9px; pointer-events: none;
+  border-color: var(--ink); opacity: 0.55; transition: opacity 300ms, width 300ms var(--ease-out), height 300ms var(--ease-out);
+}
+.hud-corners::before { top: -1px; left: -1px; border-top: 1.5px solid; border-left: 1.5px solid }
+.hud-corners::after { bottom: -1px; right: -1px; border-bottom: 1.5px solid; border-right: 1.5px solid }
+.hud-corners:hover::before, .hud-corners:hover::after { opacity: 1; width: 14px; height: 14px }
+/* Hazard stripes (the yellow-and-ink band on the wing). */
+.hud-stripes { background: repeating-linear-gradient(135deg, var(--volt) 0 14px, var(--ink) 14px 28px) }
 
 /* Number inputs without spinner arrows (marks, fees). */
 input[type="number"]::-webkit-outer-spin-button,

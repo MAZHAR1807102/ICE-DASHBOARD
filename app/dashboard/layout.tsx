@@ -53,13 +53,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="relative min-h-screen bg-slate-50">
-      {/* Soft colour behind the page, so the white cards float. */}
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 -z-0 h-[420px] overflow-hidden">
-        <div className="absolute -left-32 -top-40 size-[520px] animate-drift rounded-full bg-indigo-200/40 blur-3xl" />
-        <div className="absolute -right-24 -top-48 size-[460px] animate-drift-slow rounded-full bg-violet-200/40 blur-3xl" />
-      </div>
-      <header className={`sticky top-0 z-30 border-b bg-white/75 backdrop-blur-xl transition-[box-shadow,border-color] duration-300 ${scrolled ? 'border-slate-200 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.18)]' : 'border-slate-200/60'}`}>
-        <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 ${loading ? 'opacity-100' : 'opacity-0 transition-opacity duration-500'}`} style={loading ? { animation: 'nav-progress 2.5s var(--ease-out) forwards' } : undefined} />
+      {/* Flight-deck backdrop: a faint dot grid fading down the page, and a yellow band on the right edge. */}
+      <div aria-hidden className="hud-grid pointer-events-none fixed inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none fixed inset-y-0 right-0 z-40 hidden w-1.5 bg-volt-500 xl:block" />
+      <header className={`sticky top-0 z-30 border-b bg-white/80 backdrop-blur-xl transition-[box-shadow,border-color] duration-300 ${scrolled ? 'border-slate-300 shadow-[0_10px_30px_-16px_rgba(33,63,70,0.4)]' : 'border-slate-300/60'}`}>
+        <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-volt-500 ${loading ? 'opacity-100' : 'opacity-0 transition-opacity duration-500'}`} style={loading ? { animation: 'nav-progress 2.5s var(--ease-out) forwards' } : undefined} />
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
           <Brand subtitle="Department of CSE" href={links[0]?.href ?? '/dashboard'} />
           {nav('hidden flex-1 items-center gap-1 lg:flex')}
@@ -88,7 +86,7 @@ function NavLinks({ className, links, isActive, onNavigate, activeKey }: {
   const { container, style } = useSlidingHighlight<HTMLElement>(activeKey);
   return (
     <nav ref={container} className={`relative ${className}`}>
-      <span aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-lg bg-indigo-50 ring-1 ring-inset ring-indigo-100" style={style} />
+      <span aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-md bg-slate-100 shadow-[inset_0_-3px_0_var(--volt)]" style={style} />
       {links.map(({ href, label, icon: Icon, soon }) => {
         const active = isActive(href);
         return (
@@ -97,11 +95,11 @@ function NavLinks({ className, links, isActive, onNavigate, activeKey }: {
             href={href}
             data-active={active}
             onNavigate={() => onNavigate(href)}
-            className={`group relative flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-300 active:scale-[0.97] ${active ? 'text-indigo-700' : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900'}`}
+            className={`group relative flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-300 active:scale-[0.97] ${active ? 'font-semibold text-indigo-700' : 'text-slate-600 hover:bg-slate-100/60 hover:text-slate-900'}`}
           >
             <Icon className={`size-4 transition-transform duration-500 ease-[var(--ease-spring)] ${active ? 'scale-110' : 'group-hover:-translate-y-0.5'}`} aria-hidden />
             {label}
-            {soon && <span className="rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800">Soon</span>}
+            {soon && <span className="rounded-sm bg-volt-500 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-indigo-900">Soon</span>}
           </Link>
         );
       })}

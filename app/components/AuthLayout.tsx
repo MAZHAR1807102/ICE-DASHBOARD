@@ -14,22 +14,27 @@ export default function AuthLayout({ title, subtitle, highlights, accent = 'from
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <aside className={`relative hidden overflow-hidden bg-gradient-to-br ${accent} p-12 lg:flex lg:flex-col lg:justify-between`}>
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 animate-drift rounded-full bg-white/15 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 size-[28rem] animate-drift-slow rounded-full bg-fuchsia-400/25 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute left-1/3 top-1/3 size-72 animate-drift rounded-full bg-sky-300/20 blur-3xl [animation-delay:-6s]" aria-hidden />
-        {/* A faint dot grid for depth. */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" aria-hidden />
+        {/* Flight-deck panel: light dot grid, a hazard-striped band across it, and small labels. */}
+        <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1.2px)] [background-size:16px_16px]" aria-hidden />
+        <div className="pointer-events-none absolute -right-24 bottom-44 w-[150%] -rotate-[9deg]" aria-hidden>
+          <div className="hud-stripes h-10 animate-drift opacity-90 shadow-2xl" />
+        </div>
+        <div className="pointer-events-none absolute right-12 top-12 text-right" aria-hidden>
+          <p className="hud-label !text-indigo-200">Access node</p>
+          <p className="mt-1 font-display text-5xl font-semibold text-white/90">CSE</p>
+        </div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-2 bg-volt-500" aria-hidden />
         <Brand subtitle="Department of CSE" inverted />
         <div className="stagger relative">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-200">Imperial College of Engineering</p>
-          <h2 className="mt-3 text-4xl font-bold leading-tight tracking-tight text-white">{title}</h2>
+          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Imperial College of Engineering</p>
+          <h2 className="mt-4 text-5xl font-semibold leading-[1.05] text-white">{title}</h2>
           <ul className="stagger mt-8 space-y-3">
             {highlights.map((h) => (
-              <li key={h} className="flex items-start gap-3 text-indigo-50"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-indigo-200" aria-hidden />{h}</li>
+              <li key={h} className="flex items-start gap-3 text-indigo-50"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-volt-400" aria-hidden />{h}</li>
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-indigo-200">© {new Date().getFullYear()} Department of CSE</p>
+        <p className="relative hud-label !text-indigo-200">© {new Date().getFullYear()} Department of CSE // Secure sign-in</p>
       </aside>
 
       <main className="flex flex-col bg-white px-4 py-8 sm:px-8">
@@ -40,7 +45,8 @@ export default function AuthLayout({ title, subtitle, highlights, accent = 'from
           </Link>
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 animate-page-in flex-col justify-center py-10">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{subtitle}</h1>
+          <p className="hud-label mb-2 flex items-center gap-2"><span className="size-2 bg-volt-500 ring-1 ring-indigo-600" aria-hidden />Sign in</p>
+          <h1 className="text-3xl font-semibold text-slate-900">{subtitle}</h1>
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-8 border-t border-slate-100 pt-6 text-center text-sm text-slate-500">{footer}</div>}
         </div>

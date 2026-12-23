@@ -82,8 +82,8 @@ export function Tabs<T extends string>({ tabs, value, onChange }: {
   const { container, style } = useSlidingHighlight<HTMLDivElement>(value);
   return (
     <div className="scroll-thin -mx-1 overflow-x-auto px-1" role="tablist">
-      <div ref={container} className="relative inline-flex min-w-full gap-1 rounded-xl bg-slate-100 p-1 sm:min-w-0">
-        <span aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-lg bg-white shadow-sm ring-1 ring-slate-200" style={style} />
+      <div ref={container} className="relative inline-flex min-w-full gap-1 rounded-lg bg-white p-1 ring-1 ring-inset ring-slate-300/70 sm:min-w-0">
+        <span aria-hidden className="pointer-events-none absolute left-0 top-0 rounded-md bg-indigo-600 shadow-[inset_0_-2px_0_var(--volt)]" style={style} />
         {tabs.map(({ id, label, icon: Icon, count }) => (
           <button
             key={id}
@@ -93,12 +93,12 @@ export function Tabs<T extends string>({ tabs, value, onChange }: {
             onClick={() => onChange(id)}
             className={cx(
               'relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-300 active:scale-[0.97] sm:flex-none',
-              value === id ? 'text-slate-900' : 'text-slate-500 hover:text-slate-800',
+              value === id ? 'text-white' : 'text-slate-500 hover:text-slate-800',
             )}
           >
-            {Icon && <Icon className={cx('size-4 transition-transform duration-300', value === id && 'scale-110 text-indigo-600')} aria-hidden />}
+            {Icon && <Icon className={cx('size-4 transition-transform duration-300', value === id && 'scale-110 text-volt-400')} aria-hidden />}
             {label}
-            {count !== undefined && count > 0 && <span className="rounded-full bg-slate-200 px-1.5 text-[11px] text-slate-600">{count}</span>}
+            {count !== undefined && count > 0 && <span className={cx('rounded-sm px-1.5 text-[11px] transition-colors', value === id ? 'bg-volt-500 font-bold text-indigo-900' : 'bg-slate-100 text-slate-600')}>{count}</span>}
           </button>
         ))}
       </div>

@@ -8,9 +8,9 @@ import { formatGpa } from '../../../utils/grades';
 // Drawn at the container's real width so text stays the same size on any screen.
 const H = 240;
 const PAD = { left: 40, right: 52, top: 20, bottom: 36 };
-const GPA_COLOR = '#4f46e5'; // indigo-600
-const CGPA_COLOR = '#0d9488'; // teal-600 — validated against indigo for colour-blind separation
-const GRID = '#e2e8f0'; // slate-200
+const GPA_COLOR = '#213f46'; // ink (indigo-600 in this theme)
+const CGPA_COLOR = '#d97706'; // amber-600 — dark ink vs warm amber stays apart for colour-blind readers
+const GRID = '#c2dbe1'; // slate-200
 const TICKS = [0, 1, 2, 3, 4];
 
 type Point = { semester: number; gpa: number; credits: number; cgpa?: number };
@@ -54,7 +54,7 @@ export default function GpaChart({ points, selected, onSelect }: { points: Point
             if (p.semester !== selected) return null;
             const left = Math.max(PAD.left, x(i) - 18);
             const right = Math.min(W - PAD.right + 12, x(i) + 18);
-            return <rect key={`sel-${p.semester}`} x={left} y={PAD.top - 6} width={right - left} height={plotH + 12} rx={8} fill="#eef2ff" />;
+            return <rect key={`sel-${p.semester}`} x={left} y={PAD.top - 6} width={right - left} height={plotH + 12} rx={8} fill="#e6f2f5" />;
           })}
           {TICKS.map((t) => (
             <g key={t}>
@@ -66,7 +66,7 @@ export default function GpaChart({ points, selected, onSelect }: { points: Point
             <text key={p.semester} x={x(i)} y={H - 12} textAnchor="middle" className="fill-slate-500 text-[11px] font-medium">Sem {p.semester}</text>
           ))}
 
-          {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} stroke="#cbd5e1" strokeWidth={1} />}
+          {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} stroke="#a3c3cb" strokeWidth={1} />}
           {points.length > 1 && <path d={pathOf((p) => p.gpa)} fill="none" stroke={GPA_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
           {showCgpa && points.length > 1 && <path d={pathOf((p) => p.cgpa)} fill="none" stroke={CGPA_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
           {points.map((p, i) => (

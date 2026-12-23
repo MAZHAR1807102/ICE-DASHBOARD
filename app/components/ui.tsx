@@ -8,13 +8,14 @@ export { Tabs, AnimatedNumber } from './motion';
 const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(' ');
 
 // ---------- Buttons ----------
+// Ink buttons; on hover a yellow bar lights along the bottom edge.
 const BUTTON_VARIANTS = {
-  primary: 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-sm shadow-indigo-600/20 ring-1 ring-inset ring-white/10 hover:-translate-y-px hover:shadow-lg hover:shadow-indigo-600/30 hover:from-indigo-500 hover:to-indigo-700',
-  secondary: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 shadow-sm hover:-translate-y-px hover:bg-slate-50 hover:shadow-md hover:ring-slate-400/70',
+  primary: 'bg-indigo-600 text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.25)] hover:-translate-y-px hover:bg-indigo-700 hover:shadow-[inset_0_-3px_0_var(--volt),0_10px_24px_-12px_rgba(33,63,70,0.6)]',
+  secondary: 'bg-white text-slate-800 ring-1 ring-inset ring-slate-300 hover:-translate-y-px hover:ring-indigo-600 hover:shadow-[inset_0_-2px_0_var(--volt)]',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-  danger: 'bg-gradient-to-b from-rose-500 to-rose-600 text-white shadow-sm shadow-rose-600/20 hover:-translate-y-px hover:shadow-lg hover:shadow-rose-600/30',
-  success: 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:-translate-y-px hover:shadow-lg hover:shadow-emerald-600/30',
-  dark: 'bg-gradient-to-b from-slate-800 to-slate-900 text-white shadow-sm hover:-translate-y-px hover:shadow-lg hover:shadow-slate-900/25',
+  danger: 'bg-rose-600 text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.2)] hover:-translate-y-px hover:bg-rose-700 hover:shadow-[0_10px_24px_-12px_rgba(225,29,72,0.6)]',
+  success: 'bg-emerald-600 text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.2)] hover:-translate-y-px hover:bg-emerald-700 hover:shadow-[0_10px_24px_-12px_rgba(5,150,105,0.6)]',
+  dark: 'bg-indigo-900 text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.3)] hover:-translate-y-px hover:bg-indigo-800 hover:shadow-[inset_0_-3px_0_var(--volt)]',
 };
 const BUTTON_SIZES = { xs: 'h-7 px-2.5 text-xs gap-1.5', sm: 'h-8 px-3 text-xs gap-1.5', md: 'h-10 px-4 text-sm gap-2', lg: 'h-11 px-5 text-sm gap-2' };
 
@@ -43,8 +44,8 @@ export function Button({ variant = 'primary', size = 'md', icon: Icon, loading, 
 export function Card({ className, children, interactive }: { className?: string; children: React.ReactNode; interactive?: boolean }) {
   return (
     <section className={cx(
-      'rounded-2xl bg-white ring-1 ring-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-out)]',
-      interactive && 'hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_18px_40px_-16px_rgba(79,70,229,0.28)]',
+      'hud-corners rounded-2xl bg-white ring-1 ring-slate-300/70 shadow-[0_1px_0_rgba(33,63,70,0.05)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-out)]',
+      interactive && 'hover:-translate-y-1 hover:ring-indigo-600/40 hover:shadow-[0_18px_36px_-18px_rgba(33,63,70,0.45)]',
       className,
     )}>
       {children}
@@ -61,9 +62,9 @@ export function CardHeader({ title, description, icon: Icon, actions }: { title:
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
       <div className="flex min-w-0 items-start gap-3">
-        {Icon && <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><Icon className="size-4" aria-hidden /></span>}
+        {Icon && <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-indigo-600 ring-1 ring-inset ring-indigo-600/60"><Icon className="size-4" aria-hidden /></span>}
         <div className="min-w-0">
-          <h2 className="font-semibold text-slate-900">{title}</h2>
+          <h2 className="text-[17px] font-semibold text-slate-900">{title}</h2>
           {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
         </div>
       </div>
@@ -74,24 +75,32 @@ export function CardHeader({ title, description, icon: Icon, actions }: { title:
 
 export function PageHeader({ title, description, actions }: { title: string; description?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+    <div className="mb-6">
+      {/* Technical rule above the title: a yellow marker, a label, a hairline with ticks. */}
+      <div className="mb-3 flex items-center gap-3" aria-hidden>
+        <span className="size-2.5 bg-volt-500 ring-1 ring-indigo-600" />
+        <span className="hud-label">Dept. of CSE // Imperial College</span>
+        <span className="h-px flex-1 bg-[linear-gradient(90deg,rgba(33,63,70,0.35)_0_1px,transparent_1px_40px)] bg-[length:40px_1px] [background-color:rgba(33,63,70,0.18)]" />
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold leading-none text-slate-900 sm:text-[40px]">{title}</h1>
+          {description && <p className="mt-2 text-sm text-slate-500">{description}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      </div>
     </div>
   );
 }
 
 const TONES = {
-  slate: { icon: 'bg-slate-100 text-slate-600', value: 'text-slate-900' },
-  indigo: { icon: 'bg-indigo-50 text-indigo-600', value: 'text-slate-900' },
-  emerald: { icon: 'bg-emerald-50 text-emerald-600', value: 'text-emerald-700' },
-  rose: { icon: 'bg-rose-50 text-rose-600', value: 'text-rose-600' },
-  amber: { icon: 'bg-amber-50 text-amber-600', value: 'text-amber-700' },
-  violet: { icon: 'bg-violet-50 text-violet-600', value: 'text-slate-900' },
-  sky: { icon: 'bg-sky-50 text-sky-600', value: 'text-slate-900' },
+  slate: { icon: 'text-slate-600 ring-slate-400/60', value: 'text-slate-900' },
+  indigo: { icon: 'text-indigo-600 ring-indigo-600/60', value: 'text-slate-900' },
+  emerald: { icon: 'text-emerald-600 ring-emerald-500/60', value: 'text-emerald-700' },
+  rose: { icon: 'text-rose-600 ring-rose-500/60', value: 'text-rose-600' },
+  amber: { icon: 'text-amber-600 ring-amber-500/60', value: 'text-amber-700' },
+  violet: { icon: 'text-violet-600 ring-violet-600/60', value: 'text-slate-900' },
+  sky: { icon: 'text-sky-600 ring-sky-600/60', value: 'text-slate-900' },
 };
 export type Tone = keyof typeof TONES;
 
@@ -99,12 +108,14 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'slate', foote
   label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: LucideIcon; tone?: Tone; footer?: React.ReactNode;
 }) {
   return (
-    <Card className="group p-5" interactive>
+    <Card className="group overflow-hidden p-5" interactive>
+      {/* Yellow marker that slides in on hover. */}
+      <span aria-hidden className="absolute left-0 top-5 h-7 w-1 origin-top scale-y-0 bg-volt-500 transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-y-100" />
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
-        {Icon && <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110', TONES[tone].icon)}><Icon className="size-[18px]" aria-hidden /></span>}
+        <p className="hud-label !text-[10.5px]">{label}</p>
+        {Icon && <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-md ring-1 ring-inset transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-90', TONES[tone].icon)}><Icon className="size-[18px] transition-transform duration-500 group-hover:-rotate-90" aria-hidden /></span>}
       </div>
-      <p className={cx('mt-1 text-2xl font-bold tabular-nums tracking-tight sm:text-[28px]', TONES[tone].value)}><AnimatedNumber value={value} /></p>
+      <p className={cx('mt-1 font-display text-3xl font-semibold tabular-nums sm:text-[34px]', TONES[tone].value)}><AnimatedNumber value={value} /></p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
       {footer && <div className="mt-3">{footer}</div>}
     </Card>
@@ -122,8 +133,8 @@ const BADGES = {
 };
 export function Badge({ tone = 'slate', children, dot }: { tone?: keyof typeof BADGES; children: React.ReactNode; dot?: boolean }) {
   return (
-    <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', BADGES[tone])}>
-      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden />}
+    <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', BADGES[tone])}>
+      {dot && <span className="size-1.5 bg-current" aria-hidden />}
       {children}
     </span>
   );
@@ -132,7 +143,7 @@ export function Badge({ tone = 'slate', children, dot }: { tone?: keyof typeof B
 export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body?: string; action?: React.ReactNode }) {
   return (
     <div className="flex animate-slide-up flex-col items-center px-4 py-12 text-center">
-      <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Icon className="size-6" aria-hidden /></span>
+      <span className="hud-corners mb-3 flex size-12 items-center justify-center rounded-md bg-slate-50 text-slate-500 ring-1 ring-inset ring-slate-300"><Icon className="size-6" aria-hidden /></span>
       <p className="font-semibold text-slate-900">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-slate-500">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -160,7 +171,7 @@ export function Field({ label, hint, children, className }: { label: string; hin
 export const table = {
   wrap: 'scroll-thin relative overflow-x-auto', // relative: keeps sr-only labels inside the scroll area
   table: 'w-full text-left text-sm',
-  head: 'border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500',
+  head: 'border-b border-slate-300/70 bg-slate-50 text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-500',
   th: 'px-4 py-3 whitespace-nowrap',
   body: 'rows-in divide-y divide-slate-100',
   row: 'transition-colors duration-150 hover:bg-indigo-50/40',
@@ -212,12 +223,12 @@ export function SemesterChips({ value, onChange, counts, always, className }: {
       onClick={() => onChange(id)}
       aria-pressed={value === id}
       className={cx(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset transition-all duration-300 ease-[var(--ease-out)] active:scale-95',
-        value === id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 ring-indigo-600' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-slate-900',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ring-1 ring-inset transition-all duration-300 ease-[var(--ease-out)] active:scale-95',
+        value === id ? 'bg-indigo-600 text-white shadow-[inset_0_-2px_0_var(--volt)] ring-indigo-600' : 'bg-white text-slate-600 ring-slate-300 hover:ring-indigo-600/60 hover:text-slate-900',
       )}
     >
       {label}
-      <span className={cx('rounded-full px-1.5 text-[10px]', value === id ? 'bg-white/20' : 'bg-slate-100 text-slate-500')}>{n}</span>
+      <span className={cx('rounded-sm px-1.5 text-[10px] tabular-nums', value === id ? 'bg-volt-500 font-bold text-indigo-900' : 'bg-slate-100 text-slate-500')}>{n}</span>
     </button>
   );
   return (
