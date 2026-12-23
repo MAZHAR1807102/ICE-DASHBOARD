@@ -36,7 +36,7 @@ export default function MenuButton({ label, icon, items, variant = 'secondary', 
         <ChevronDown className="size-4 opacity-60" aria-hidden />
       </Button>
       {open && (
-        <div className={cx('absolute z-40 mt-2 w-72 animate-pop-in rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200', align === 'right' ? 'right-0' : 'left-0')} role="menu">
+        <div className={cx('absolute z-40 mt-2 w-72 animate-pop-in rounded-xl bg-white p-1.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200', align === 'right' ? 'right-0' : 'left-0')} role="menu">
           {items.map(({ label: text, hint, icon: Icon, onClick, indent }) => (
             <button
               key={text}

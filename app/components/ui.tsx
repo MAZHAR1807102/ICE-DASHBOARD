@@ -1,17 +1,20 @@
 // Shared design kit: every page builds from these so the whole portal looks like one product.
 import type { LucideIcon } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
+import { AnimatedNumber } from './motion';
+
+export { Tabs, AnimatedNumber } from './motion';
 
 const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(' ');
 
 // ---------- Buttons ----------
 const BUTTON_VARIANTS = {
-  primary: 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 active:bg-indigo-800',
-  secondary: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 shadow-sm hover:bg-slate-50',
+  primary: 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-sm shadow-indigo-600/20 ring-1 ring-inset ring-white/10 hover:-translate-y-px hover:shadow-lg hover:shadow-indigo-600/30 hover:from-indigo-500 hover:to-indigo-700',
+  secondary: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 shadow-sm hover:-translate-y-px hover:bg-slate-50 hover:shadow-md hover:ring-slate-400/70',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-  danger: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700',
-  success: 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700',
-  dark: 'bg-slate-900 text-white shadow-sm hover:bg-slate-800',
+  danger: 'bg-gradient-to-b from-rose-500 to-rose-600 text-white shadow-sm shadow-rose-600/20 hover:-translate-y-px hover:shadow-lg hover:shadow-rose-600/30',
+  success: 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:-translate-y-px hover:shadow-lg hover:shadow-emerald-600/30',
+  dark: 'bg-gradient-to-b from-slate-800 to-slate-900 text-white shadow-sm hover:-translate-y-px hover:shadow-lg hover:shadow-slate-900/25',
 };
 const BUTTON_SIZES = { xs: 'h-7 px-2.5 text-xs gap-1.5', sm: 'h-8 px-3 text-xs gap-1.5', md: 'h-10 px-4 text-sm gap-2', lg: 'h-11 px-5 text-sm gap-2' };
 
@@ -26,7 +29,7 @@ export function Button({ variant = 'primary', size = 'md', icon: Icon, loading, 
       {...props}
       disabled={props.disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-[transform,box-shadow,background-color,color,opacity] duration-200 ease-[var(--ease-out)] active:translate-y-0 active:scale-[0.97] active:duration-75 disabled:pointer-events-none disabled:opacity-50',
         BUTTON_VARIANTS[variant], BUTTON_SIZES[size], className,
       )}
     >
@@ -37,8 +40,21 @@ export function Button({ variant = 'primary', size = 'md', icon: Icon, loading, 
 }
 
 // ---------- Surfaces ----------
-export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <section className={cx('rounded-2xl bg-white ring-1 ring-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)]', className)}>{children}</section>;
+export function Card({ className, children, interactive }: { className?: string; children: React.ReactNode; interactive?: boolean }) {
+  return (
+    <section className={cx(
+      'rounded-2xl bg-white ring-1 ring-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-out)]',
+      interactive && 'hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_18px_40px_-16px_rgba(79,70,229,0.28)]',
+      className,
+    )}>
+      {children}
+    </section>
+  );
+}
+
+// A shimmering placeholder while data loads.
+export function Skeleton({ className }: { className?: string }) {
+  return <span aria-hidden className={cx('skeleton block rounded-md', className)} />;
 }
 
 export function CardHeader({ title, description, icon: Icon, actions }: { title: string; description?: React.ReactNode; icon?: LucideIcon; actions?: React.ReactNode }) {
@@ -83,12 +99,12 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'slate', foote
   label: string; value: React.ReactNode; hint?: React.ReactNode; icon?: LucideIcon; tone?: Tone; footer?: React.ReactNode;
 }) {
   return (
-    <Card className="p-5">
+    <Card className="group p-5" interactive>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-slate-500">{label}</p>
-        {Icon && <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-xl', TONES[tone].icon)}><Icon className="size-[18px]" aria-hidden /></span>}
+        {Icon && <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110', TONES[tone].icon)}><Icon className="size-[18px]" aria-hidden /></span>}
       </div>
-      <p className={cx('mt-1 text-2xl font-bold tabular-nums tracking-tight sm:text-[28px]', TONES[tone].value)}>{value}</p>
+      <p className={cx('mt-1 text-2xl font-bold tabular-nums tracking-tight sm:text-[28px]', TONES[tone].value)}><AnimatedNumber value={value} /></p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
       {footer && <div className="mt-3">{footer}</div>}
     </Card>
@@ -115,7 +131,7 @@ export function Badge({ tone = 'slate', children, dot }: { tone?: keyof typeof B
 
 export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-4 py-12 text-center">
+    <div className="flex animate-slide-up flex-col items-center px-4 py-12 text-center">
       <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Icon className="size-6" aria-hidden /></span>
       <p className="font-semibold text-slate-900">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-slate-500">{body}</p>}
@@ -124,39 +140,11 @@ export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIc
   );
 }
 
-// ---------- Tabs ----------
-export function Tabs<T extends string>({ tabs, value, onChange }: {
-  tabs: { id: T; label: string; icon?: LucideIcon; count?: number }[];
-  value: T;
-  onChange: (id: T) => void;
-}) {
-  return (
-    <div className="scroll-thin -mx-1 overflow-x-auto px-1" role="tablist">
-      <div className="inline-flex min-w-full gap-1 rounded-xl bg-slate-100 p-1 sm:min-w-0">
-        {tabs.map(({ id, label, icon: Icon, count }) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={value === id}
-            onClick={() => onChange(id)}
-            className={cx(
-              'flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-all sm:flex-none',
-              value === id ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800',
-            )}
-          >
-            {Icon && <Icon className="size-4" aria-hidden />}
-            {label}
-            {count !== undefined && count > 0 && <span className="rounded-full bg-slate-200 px-1.5 text-[11px] text-slate-600">{count}</span>}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
+// ---------- Tabs: see motion.tsx (the highlight slides) ----------
 
 // ---------- Forms ----------
 export const inputClass =
-  'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-500 focus:outline-none disabled:bg-slate-50';
+  'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 transition-[box-shadow,background-color] duration-200 placeholder:text-slate-400 hover:ring-slate-400 focus:shadow-[0_0_0_4px_rgba(99,102,241,0.12)] focus:ring-2 focus:ring-inset focus:ring-indigo-500 focus:outline-none disabled:bg-slate-50';
 
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
@@ -174,8 +162,8 @@ export const table = {
   table: 'w-full text-left text-sm',
   head: 'border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500',
   th: 'px-4 py-3 whitespace-nowrap',
-  body: 'divide-y divide-slate-100',
-  row: 'transition-colors hover:bg-slate-50/70',
+  body: 'rows-in divide-y divide-slate-100',
+  row: 'transition-colors duration-150 hover:bg-indigo-50/40',
   td: 'px-4 py-3',
 };
 
@@ -224,8 +212,8 @@ export function SemesterChips({ value, onChange, counts, always, className }: {
       onClick={() => onChange(id)}
       aria-pressed={value === id}
       className={cx(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset transition-colors',
-        value === id ? 'bg-indigo-600 text-white ring-indigo-600' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-slate-900',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset transition-all duration-300 ease-[var(--ease-out)] active:scale-95',
+        value === id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 ring-indigo-600' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-slate-900',
       )}
     >
       {label}

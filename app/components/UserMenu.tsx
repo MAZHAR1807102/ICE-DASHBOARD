@@ -45,7 +45,7 @@ export default function UserMenu({ logoutTo, showTeacherLink = false }: { logout
       </button>
 
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-64 animate-pop-in rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-slate-200" role="menu">
+        <div className="absolute right-0 z-40 mt-2 w-64 origin-top-right animate-pop-in rounded-xl bg-white p-1.5 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200" role="menu">
           <div className="border-b border-slate-100 px-3 pb-2.5 pt-2">
             <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
             <p className="truncate text-xs text-slate-500">{ROLE_LABEL[user?.role ?? ''] ?? ''}</p>

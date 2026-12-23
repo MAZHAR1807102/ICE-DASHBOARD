@@ -132,7 +132,7 @@ export default function ExaminationDashboard() {
         </>}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="stagger mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total Candidates" value={displayedStudents.length} icon={Users} tone="indigo" />
         <StatCard label="Registration verified" value={countBy('Done')} icon={CheckCircle2} tone="emerald" />
         <StatCard label="Pending" value={countBy('Pending')} icon={Clock} tone="amber" />

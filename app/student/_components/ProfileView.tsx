@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSlidingHighlight } from '../../components/motion';
 import { MIN_ATTENDANCE_PERCENT, attendanceRecorded, studentExamStatus } from '../../../utils/eligibility';
 import { academicStanding } from '../../../utils/grades';
 import { DEGREE_CREDITS, isActive, totalDue } from '../../../utils/types';
@@ -36,6 +37,7 @@ function Stat({ label, value, sub, tone = 'text-slate-900' }: { label: string; v
 // `onlineTests`: the student's own MCQ exams and coding tests (their portal only, not "View as student").
 export default function ProfileView({ profile, onlineTests }: { profile: Profile; onlineTests?: React.ReactNode }) {
   const [tab, setTab] = useState<Tab>('overview');
+  const { container: tabsBar, style: tabsLine } = useSlidingHighlight<HTMLDivElement>(tab);
   const { student, courses, results, transactions, notices } = profile;
   const standing = academicStanding(results, profile.opening);
   const hasStanding = standing.creditsCounted > 0;
@@ -99,14 +101,17 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
 
       {/* TABS */}
       <nav className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto" role="tablist">
+        <div ref={tabsBar} className="relative max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto" role="tablist">
+          {/* The underline slides to the chosen tab. */}
+          <span aria-hidden className="pointer-events-none absolute left-0 top-0 border-b-2 border-indigo-600" style={tabsLine} />
           {TABS.filter((t) => t.id !== 'tests' || onlineTests).map((t) => (
             <button
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
+              data-active={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`whitespace-nowrap px-4 py-3.5 text-sm font-bold border-b-2 transition-colors ${tab === t.id ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              className={`whitespace-nowrap px-4 py-3.5 text-sm font-bold border-b-2 border-transparent transition-colors duration-300 active:scale-[0.97] ${tab === t.id ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-800'}`}
             >
               {t.label}
               {t.id === 'notices' && notices.length > 0 && <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 text-[11px] text-slate-600">{notices.length}</span>}
@@ -115,7 +120,7 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main key={tab} className="max-w-6xl mx-auto px-4 py-6 animate-page-in">
         {tab === 'overview' && <OverviewTab profile={profile} onOpen={setTab} />}
         {tab === 'courses' && <CoursesTab semester={student.semester} courses={courses} marks={profile.marks} />}
         {tab === 'results' && <ResultsTab results={results} official={profile.official} opening={profile.opening} />}

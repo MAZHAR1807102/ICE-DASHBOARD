@@ -64,7 +64,7 @@ export default function HodDashboard() {
         description="Department of CSE at a glance — enrollment, money, attendance and who needs attention."
       />
 
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Students enrolled" value={loading ? '—' : list.length} hint={`${courseCount} active courses`} icon={Users} tone="indigo" />
         <StatCard label="Outstanding dues" value={loading ? '—' : taka(outstanding)} hint={`${owing} students owe money`} icon={Wallet} tone="rose" />
         <StatCard label="Average attendance" value={loading ? '—' : `${avgAttendance}%`} hint={`Minimum is ${MIN_ATTENDANCE_PERCENT}%`} icon={CalendarCheck} tone="sky" />
@@ -109,19 +109,19 @@ export default function HodDashboard() {
           )}
         </Card>
 
-        <div className="space-y-4">
+        <div className="stagger space-y-4">
           <h2 className="px-1 text-sm font-semibold text-slate-500">Department portals</h2>
           {PORTALS.map(({ title, href, icon: Icon, accent, items }) => (
             <Link key={href} href={href} className="group block">
-              <Card className="flex items-center gap-4 p-4 transition-shadow group-hover:shadow-md group-hover:ring-slate-300">
-                <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${accent}`}>
+              <Card interactive className="flex items-center gap-4 p-4 group-hover:ring-indigo-200">
+                <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-110 ${accent}`}>
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-slate-900">{title}</p>
                   <p className="truncate text-xs text-slate-500">{items.join(' · ')}</p>
                 </div>
-                <ArrowRight className="size-4 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-500" aria-hidden />
+                <ArrowRight className="size-4 text-slate-300 transition-all duration-300 group-hover:translate-x-1 group-hover:text-indigo-500" aria-hidden />
               </Card>
             </Link>
           ))}

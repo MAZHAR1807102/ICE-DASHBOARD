@@ -66,7 +66,7 @@ export default function AlumniPage() {
         actions={<Button variant="secondary" icon={Download} onClick={download} disabled={shown.length === 0}>Download list (CSV)</Button>}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+      <div className="stagger mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
         <StatCard label="Alumni" value={alumni === null ? '—' : shown.length} hint={year === 'All' ? `${years.length} graduating year${years.length === 1 ? '' : 's'}` : `Graduated in ${year}`} icon={GraduationCap} tone="violet" />
         <StatCard label="Average CGPA" value={withCgpa.length ? avgCgpa.toFixed(2) : '—'} hint={`Out of 4.00 · ${DEGREE_CREDITS} credits for the degree`} icon={Trophy} tone="emerald" />
         <StatCard label="Still owing fees" value={owing.length} hint={owing.length ? taka(owing.reduce((sum, s) => sum + totalDue(s), 0)) : 'All cleared'} icon={Wallet} tone={owing.length ? 'rose' : 'emerald'} />

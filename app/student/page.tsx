@@ -38,15 +38,17 @@ export default function StudentPortal() {
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* TOP BAR */}
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-16 max-w-6xl animate-fade-in items-center justify-between gap-3 px-4">
           <Brand subtitle="Student portal" href="/student" />
           <UserMenu logoutTo="/student-login" />
         </div>
       </header>
 
+      <div className="animate-page-in">
       <McqExams />
       <JudgeTests />
       <ProfileView profile={profile} onlineTests={<OnlineTestsTab />} />
+      </div>
 
     </div>
   );

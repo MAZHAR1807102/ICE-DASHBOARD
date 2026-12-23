@@ -21,7 +21,7 @@ export default function AdvisorDashboard() {
         <p>Preview only — the numbers and students below are sample data. This portal will be connected to live records once advisors are assigned.</p>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="stagger mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Advisees" value="60" hint="Assigned cohort" icon={Users} tone="indigo" />
         <StatCard label="High risk" value="3" hint="Needs intervention" icon={AlertTriangle} tone="rose" />
         <StatCard label="Backlog alerts" value="8" hint="Failed or pending courses" icon={TriangleAlert} tone="amber" />

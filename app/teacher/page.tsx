@@ -50,9 +50,9 @@ export default function TeacherPortal() {
       </div>
 
       {view === 'judge' ? (
-        <main className="mx-auto max-w-6xl px-4 py-5"><JudgeManager /></main>
+        <main key="judge" className="mx-auto max-w-6xl animate-page-in px-4 py-5"><JudgeManager /></main>
       ) : (
-      <main className="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[18rem_1fr] gap-5 items-start">
+      <main key="marks" className="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[18rem_1fr] gap-5 items-start animate-page-in">
         <aside className="space-y-2">
           <h1 className="text-xs font-black uppercase tracking-widest text-slate-400 px-1 mb-2">My courses</h1>
           {courses === null && <p className="text-sm text-slate-500 px-1">Loading…</p>}
@@ -65,7 +65,7 @@ export default function TeacherPortal() {
             <button
               key={c.id}
               onClick={() => setSelectedId(c.id)}
-              className={`w-full text-left rounded-xl border p-4 transition-colors ${c.id === selectedId ? 'bg-indigo-50 border-indigo-300 ring-1 ring-indigo-200' : 'bg-white border-slate-200 hover:border-slate-300'}`}
+              className={`w-full text-left rounded-xl border p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] ${c.id === selectedId ? 'bg-indigo-50 border-indigo-300 ring-1 ring-indigo-200' : 'bg-white border-slate-200 hover:border-slate-300'}`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-indigo-600">{c.course_code}</span>

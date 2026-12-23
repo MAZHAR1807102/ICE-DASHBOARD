@@ -129,7 +129,7 @@ export default function StudentAffairsPage() {
     <>
       <PageHeader title="Finance & Student Affairs" description="Bill fees, take payments and keep every student's account straight." />
 
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="stagger mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total uncollected" value={taka(metrics.grandTotalDue)} hint={`Across ${scope}`} icon={Wallet} tone="rose" />
         <StatCard label="Monthly dues" value={taka(metrics.monthly)} icon={CalendarRange} tone="indigo" />
         <StatCard label="Semester & exam dues" value={taka(metrics.semExam)} icon={GraduationCap} tone="violet" />
