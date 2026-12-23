@@ -19,7 +19,7 @@ export default function JudgeTests() {
     <div className="border-b border-slate-200 bg-slate-100">
       <div className="mx-auto max-w-6xl space-y-2 px-4 py-3">
         {list.map((t) => (
-          <div key={t.code} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
+          <div key={t.code} className="flex flex-wrap items-center justify-between gap-3 hud-corners rounded-md bg-white px-4 py-3 ring-1 ring-slate-300/70">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white"><Code2 className="size-5" aria-hidden /></span>
               <div className="min-w-0">

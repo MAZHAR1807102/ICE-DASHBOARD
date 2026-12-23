@@ -58,15 +58,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div aria-hidden className="pointer-events-none fixed inset-y-0 right-0 z-40 hidden w-1.5 bg-volt-500 xl:block" />
       <header className={`sticky top-0 z-30 border-b bg-white/80 backdrop-blur-xl transition-[box-shadow,border-color] duration-300 ${scrolled ? 'border-slate-300 shadow-[0_10px_30px_-16px_rgba(33,63,70,0.4)]' : 'border-slate-300/60'}`}>
         <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-volt-500 ${loading ? 'opacity-100' : 'opacity-0 transition-opacity duration-500'}`} style={loading ? { animation: 'nav-progress 2.5s var(--ease-out) forwards' } : undefined} />
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
-          <Brand subtitle="Department of CSE" href={links[0]?.href ?? '/dashboard'} />
-          {nav('hidden flex-1 items-center gap-1 lg:flex')}
-          <div className="ml-auto lg:ml-0">
+        {/* Wider than the page so the full menu fits; the logo never shrinks. Below 1280px the menu
+            moves to the scrolling row underneath. */}
+        <div className="mx-auto flex h-16 max-w-[88rem] items-center gap-5 px-4 sm:px-6">
+          <div className="shrink-0"><Brand subtitle="Department of CSE" href={links[0]?.href ?? '/dashboard'} /></div>
+          {nav('scroll-thin hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto xl:flex [&_svg]:max-2xl:hidden [scrollbar-width:none]')}
+          <div className="ml-auto shrink-0 xl:ml-0">
             <UserMenu logoutTo="/login" showTeacherLink />
           </div>
         </div>
         {links.length > 1 && (
-          nav('scroll-thin flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 lg:hidden')
+          nav('scroll-thin flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 xl:hidden')
         )}
       </header>
       {/* Keyed by page, so each page glides in when you arrive. */}
@@ -95,7 +97,7 @@ function NavLinks({ className, links, isActive, onNavigate, activeKey }: {
             href={href}
             data-active={active}
             onNavigate={() => onNavigate(href)}
-            className={`group relative flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-300 active:scale-[0.97] ${active ? 'font-semibold text-indigo-700' : 'text-slate-600 hover:bg-slate-100/60 hover:text-slate-900'}`}
+            className={`group relative flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-300 active:scale-[0.97] ${active ? 'font-semibold text-indigo-700' : 'text-slate-600 hover:bg-slate-100/60 hover:text-slate-900'}`}
           >
             <Icon className={`size-4 transition-transform duration-500 ease-[var(--ease-spring)] ${active ? 'scale-110' : 'group-hover:-translate-y-0.5'}`} aria-hidden />
             {label}

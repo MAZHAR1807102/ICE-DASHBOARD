@@ -7,10 +7,10 @@ export function Card({ title, action, children, className = '' }: {
   className?: string;
 }) {
   return (
-    <section className={`bg-white rounded-2xl border border-slate-200/80 shadow-sm ${className}`}>
+    <section className={`hud-corners bg-white rounded-2xl ring-1 ring-slate-300/70 shadow-[0_1px_0_rgba(33,63,70,0.05)] ${className}`}>
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
-          <h2 className="text-[15px] font-bold text-slate-900">{title}</h2>
+          <h2 className="flex items-center gap-2 text-[17px] font-semibold text-slate-900"><span className="size-2 bg-volt-500 ring-1 ring-indigo-600" aria-hidden />{title}</h2>
           {action}
         </div>
       )}

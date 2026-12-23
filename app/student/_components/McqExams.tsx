@@ -25,7 +25,7 @@ export default function McqExams() {
     <div className="border-b border-indigo-100 bg-indigo-50">
       <div className="mx-auto max-w-6xl space-y-2 px-4 py-3">
         {waiting.map((e) => (
-          <div key={e.code} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-indigo-200">
+          <div key={e.code} className="flex flex-wrap items-center justify-between gap-3 hud-corners rounded-md bg-white px-4 py-3 ring-1 ring-indigo-600/40">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white"><ListChecks className="size-5" aria-hidden /></span>
               <div className="min-w-0">

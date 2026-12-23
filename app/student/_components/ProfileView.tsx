@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSlidingHighlight } from '../../components/motion';
+import { AnimatedNumber, useSlidingHighlight } from '../../components/motion';
 import { MIN_ATTENDANCE_PERCENT, attendanceRecorded, studentExamStatus } from '../../../utils/eligibility';
 import { academicStanding } from '../../../utils/grades';
 import { DEGREE_CREDITS, isActive, totalDue } from '../../../utils/types';
@@ -25,10 +25,11 @@ const TABS: { id: Tab; label: string }[] = [
 
 function Stat({ label, value, sub, tone = 'text-slate-900' }: { label: string; value: string; sub: string; tone?: string }) {
   return (
-    <div className="rounded-2xl bg-white/95 border border-white/60 shadow-sm px-4 py-3.5">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
-      <p className={`text-2xl font-black mt-0.5 tabular-nums ${tone}`}>{value}</p>
-      <p className="text-xs text-slate-500 truncate">{sub}</p>
+    <div className="hud-corners group relative overflow-hidden rounded-md bg-white px-4 py-3.5 ring-1 ring-white/40 transition-transform duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5">
+      <span aria-hidden className="absolute left-0 top-3.5 h-6 w-1 origin-top scale-y-0 bg-volt-500 transition-transform duration-300 group-hover:scale-y-100" />
+      <p className="hud-label">{label}</p>
+      <p className={`mt-0.5 font-display text-3xl font-semibold tabular-nums ${tone}`}><AnimatedNumber value={value} /></p>
+      <p className="truncate text-xs text-slate-500">{sub}</p>
     </div>
   );
 }
@@ -51,27 +52,33 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
   return (
     <>
       {/* PROFILE HERO */}
-      <div className="bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600">
-        <div className="max-w-6xl mx-auto px-4 pt-8 pb-6">
+      {/* Like a boarding pass: ink panel, dot grid, a hazard-striped band, a yellow edge, small labels. */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700">
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1.2px)] [background-size:16px_16px]" />
+        <div aria-hidden className="pointer-events-none absolute -right-32 top-10 hidden w-[55%] -rotate-[24deg] lg:block"><div className="hud-stripes h-8 animate-drift opacity-80" /></div>
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" />
+        <div className="relative max-w-6xl mx-auto px-4 pt-8 pb-6">
+          <p className="hud-label mb-4 flex items-center gap-2 !text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Student record // Dept. of CSE</p>
           <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="w-20 h-20 shrink-0 rounded-2xl bg-white/15 ring-4 ring-white/20 flex items-center justify-center text-3xl font-black text-white">
+            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-white/10 font-display text-3xl font-semibold text-white ring-1 ring-white/30">
               {initials}
+              <span aria-hidden className="absolute -right-1 -top-1 size-3 bg-volt-500 ring-2 ring-indigo-600" />
             </div>
             <div className="min-w-0 flex-1 text-white">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{student.name}</h1>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-black ${status === 'eligible' ? 'bg-emerald-400/90 text-emerald-950' : status === 'blocked' ? 'bg-rose-400/90 text-rose-950' : 'bg-white/85 text-indigo-900'}`}>
+                <h1 className="text-3xl sm:text-4xl font-semibold">{student.name}</h1>
+                <span className={`rounded-sm px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${status === 'eligible' ? 'bg-emerald-400/90 text-emerald-950' : status === 'blocked' ? 'bg-rose-400/90 text-rose-950' : 'bg-white/85 text-indigo-900'}`}>
                   {status === 'eligible' ? '● Exam eligible' : status === 'blocked' ? '● Exam blocked' : '● Attendance not recorded yet'}
                 </span>
               </div>
-              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-indigo-100">
-                <span>RU ID <b className="text-white">{student.ru_id || '—'}</b></span>
-                <span>College ID <b className="text-white">{student.college_id}</b></span>
+              <dl className="mt-3 flex flex-wrap gap-x-7 gap-y-2 text-white">
+                <div><dt className="hud-label !text-indigo-200">RU ID</dt><dd className="font-display text-lg font-semibold tabular-nums">{student.ru_id || '—'}</dd></div>
+                <div><dt className="hud-label !text-indigo-200">College ID</dt><dd className="font-display text-lg font-semibold tabular-nums">{student.college_id}</dd></div>
                 {isActive(student)
-                  ? <span>Semester <b className="text-white">{student.semester}</b></span>
-                  : <span><b className="text-white">Graduated</b>{student.graduated_at ? ` ${new Date(student.graduated_at).getFullYear()}` : ''}</span>}
-                <span>Advisor <b className="text-white">{student.advisor || 'Not assigned'}</b></span>
-              </div>
+                  ? <div><dt className="hud-label !text-indigo-200">Semester</dt><dd className="font-display text-lg font-semibold">{student.semester}</dd></div>
+                  : <div><dt className="hud-label !text-indigo-200">Status</dt><dd className="font-display text-lg font-semibold">Graduated{student.graduated_at ? ` ${new Date(student.graduated_at).getFullYear()}` : ''}</dd></div>}
+                <div><dt className="hud-label !text-indigo-200">Advisor</dt><dd className="font-display text-lg font-semibold">{student.advisor || 'Not assigned'}</dd></div>
+              </dl>
               {(student.student_contact || student.guardian_contact) && (
                 <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-xs text-indigo-200">
                   {student.student_contact && <span>📱 {student.student_contact}</span>}
@@ -81,7 +88,7 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="stagger mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Stat label="CGPA" value={hasStanding ? standing.cgpa.toFixed(2) : '—'} sub={hasStanding ? `Running, through semester ${Math.max(profile.opening?.through_semester ?? 0, ...results.map((r) => r.semester))}` : 'No results yet'} />
             <Stat label="Credits earned" value={`${standing.creditsEarned} / ${DEGREE_CREDITS}`} sub={`${creditsInProgress} in progress this semester`} />
             {recorded ? (
@@ -100,10 +107,10 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
       </div>
 
       {/* TABS */}
-      <nav className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200">
+      <nav className="sticky top-0 z-20 bg-white/85 backdrop-blur-xl border-b border-slate-300/60">
         <div ref={tabsBar} className="relative max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto" role="tablist">
           {/* The underline slides to the chosen tab. */}
-          <span aria-hidden className="pointer-events-none absolute left-0 top-0 border-b-2 border-indigo-600" style={tabsLine} />
+          <span aria-hidden className="pointer-events-none absolute left-0 top-0 bg-slate-100/70 shadow-[inset_0_-3px_0_var(--volt)]" style={tabsLine} />
           {TABS.filter((t) => t.id !== 'tests' || onlineTests).map((t) => (
             <button
               key={t.id}
@@ -111,10 +118,10 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
               aria-selected={tab === t.id}
               data-active={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`whitespace-nowrap px-4 py-3.5 text-sm font-bold border-b-2 border-transparent transition-colors duration-300 active:scale-[0.97] ${tab === t.id ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`relative whitespace-nowrap px-4 py-3.5 text-sm font-semibold transition-colors duration-300 active:scale-[0.97] ${tab === t.id ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-800'}`}
             >
               {t.label}
-              {t.id === 'notices' && notices.length > 0 && <span className="ml-1.5 rounded-full bg-slate-100 px-1.5 text-[11px] text-slate-600">{notices.length}</span>}
+              {t.id === 'notices' && notices.length > 0 && <span className="ml-1.5 rounded-sm bg-volt-500 px-1.5 text-[11px] font-bold text-indigo-900">{notices.length}</span>}
             </button>
           ))}
         </div>

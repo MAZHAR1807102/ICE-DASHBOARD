@@ -19,12 +19,12 @@ export default function PaymentsTab({ student, transactions }: { student: Studen
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className={outstanding > 0 ? 'ring-1 ring-rose-100' : 'ring-1 ring-emerald-100'}>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Outstanding</p>
-          <p className={`text-3xl font-black mt-1 ${outstanding > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{taka(outstanding)}</p>
+          <p className={`font-display text-3xl font-semibold mt-1 ${outstanding > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{taka(outstanding)}</p>
           <p className="text-xs text-slate-500 mt-1">{outstanding > 0 ? 'Please clear this at the finance office.' : 'You are fully paid up. ✓'}</p>
         </Card>
         <Card>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Paid so far</p>
-          <p className="text-3xl font-black text-slate-900 mt-1">{taka(paid)}</p>
+          <p className="font-display text-3xl font-semibold text-slate-900 mt-1">{taka(paid)}</p>
           <p className="text-xs text-slate-500 mt-1">Recorded since the new ledger started</p>
         </Card>
         <Card>

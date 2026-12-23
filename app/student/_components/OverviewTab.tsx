@@ -40,7 +40,7 @@ export default function OverviewTab({ profile, onOpen }: { profile: Profile; onO
           className={status === 'eligible' ? 'ring-1 ring-emerald-200' : status === 'blocked' ? 'ring-1 ring-rose-200' : 'ring-1 ring-slate-200'}
           title="Final exam eligibility"
           action={
-            <span className={`rounded-full px-3 py-1 text-xs font-black ${status === 'eligible' ? 'bg-emerald-100 text-emerald-800' : status === 'blocked' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}`}>
+            <span className={`rounded-sm px-3 py-1 text-xs font-bold uppercase tracking-wide ${status === 'eligible' ? 'bg-emerald-100 text-emerald-800' : status === 'blocked' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}`}>
               {status === 'eligible' ? 'Eligible to register' : status === 'blocked' ? 'Not yet eligible' : 'Waiting for attendance'}
             </span>
           }
@@ -88,7 +88,7 @@ export default function OverviewTab({ profile, onOpen }: { profile: Profile; onO
 
       <div className="space-y-4">
         <Card title="Fees" action={more('payments', 'History')}>
-          <p className={`text-3xl font-black ${due > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{taka(due)}</p>
+          <p className={`font-display text-3xl font-semibold ${due > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{taka(due)}</p>
           <p className="text-xs text-slate-500 mt-1">{due > 0 ? 'Outstanding balance' : 'Nothing owed — all clear'}</p>
         </Card>
         <Card title="Latest notices" action={notices.length > 3 && more('notices', 'All notices')}>

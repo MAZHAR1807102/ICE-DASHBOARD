@@ -42,7 +42,7 @@ export default function CoursesTab({ semester, courses, marks }: {
                   <h3 className="font-bold text-slate-900 leading-snug">{course.course_name}</h3>
                   {course.teacher_name && <p className="text-xs text-slate-500 mt-0.5">{course.teacher_name}</p>}
                 </div>
-                <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{course.credit} cr</span>
+                <span className="shrink-0 rounded-sm bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{course.credit} cr</span>
               </div>
 
               <div className="mt-4">

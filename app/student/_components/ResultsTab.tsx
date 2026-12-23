@@ -54,16 +54,16 @@ export default function ResultsTab({ results, official, opening }: { results: Co
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">CGPA so far</p>
-          <p className="mt-1 text-3xl font-black text-slate-900">{standing.creditsCounted ? standing.cgpa.toFixed(3) : '—'}<span className="text-base font-bold text-slate-400"> / 4.00</span></p>
+          <p className="mt-1 font-display text-3xl font-semibold text-slate-900">{standing.creditsCounted ? standing.cgpa.toFixed(3) : '—'}<span className="text-base font-bold text-slate-400"> / 4.00</span></p>
         </Card>
         <Card>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Credits earned</p>
-          <p className="mt-1 text-3xl font-black text-slate-900">{standing.creditsEarned}</p>
+          <p className="mt-1 font-display text-3xl font-semibold text-slate-900">{standing.creditsEarned}</p>
           <div className="mt-3"><DegreeProgress earned={standing.creditsEarned} /></div>
         </Card>
         <Card>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Backlogs</p>
-          <p className={`mt-1 text-3xl font-black ${standing.backlogs.length ? 'text-rose-600' : 'text-slate-900'}`}>{standing.backlogs.length}</p>
+          <p className={`mt-1 font-display text-3xl font-semibold ${standing.backlogs.length ? 'text-rose-600' : 'text-slate-900'}`}>{standing.backlogs.length}</p>
           {standing.backlogs.length > 0
             ? <p className="mt-1 text-xs text-rose-600">{standing.backlogs.join(', ')} — counted as 0.00 until passed</p>
             : <p className="mt-1 text-xs text-slate-500">No failed courses outstanding</p>}
@@ -112,7 +112,7 @@ export default function ResultsTab({ results, official, opening }: { results: Co
             <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
               {s.official?.result_status && <Badge tone={STATUS_TONE[s.official.result_status.toLowerCase()] ?? 'slate'} dot>{s.official.result_status === 'Cond' ? 'Conditional' : s.official.result_status}</Badge>}
               {s.official?.merit_position && <Badge tone="violet">Merit #{s.official.merit_position}</Badge>}
-              <span className="rounded-lg bg-indigo-50 px-2.5 py-1 font-black text-indigo-700">GPA {gpaOf(s)}</span>
+              <span className="rounded-sm bg-indigo-600 px-2.5 py-1 font-display font-semibold text-white shadow-[inset_0_-2px_0_var(--volt)]">GPA {gpaOf(s)}</span>
             </div>
           }
         >

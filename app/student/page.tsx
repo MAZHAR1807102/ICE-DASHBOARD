@@ -37,7 +37,8 @@ export default function StudentPortal() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* TOP BAR */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="relative border-b border-slate-300/60 bg-white">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-volt-500" />
         <div className="mx-auto flex h-16 max-w-6xl animate-fade-in items-center justify-between gap-3 px-4">
           <Brand subtitle="Student portal" href="/student" />
           <UserMenu logoutTo="/student-login" />
