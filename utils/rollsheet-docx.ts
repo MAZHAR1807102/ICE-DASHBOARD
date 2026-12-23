@@ -48,7 +48,7 @@ type Block = { entry: RollEntry; index: number; lines: Line[] };
 
 export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> {
   const d = await import('docx');
-  const { AlignmentType, BorderStyle, Document, Footer, Header, HeightRule, ImageRun, Packer, Paragraph, Table, TableCell, TableLayoutType, TableRow, TextRun, UnderlineType, VerticalAlign, VerticalMergeType, WidthType } = d;
+  const { AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, Header, HeightRule, ImageRun, Packer, Paragraph, Table, TableCell, TableLayoutType, TableRow, TextRun, UnderlineType, VerticalAlign, VerticalMergeType, WidthType } = d;
 
   const logo: ArrayBuffer = opts.logo ?? (await fetch("/roll-sheet/ice-logo.png").then((r) => r.arrayBuffer()));
   const run = (text: string, o: { bold?: boolean; size?: number; italics?: boolean; underline?: boolean } = {}) =>
@@ -240,6 +240,11 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
     children: [new TextRun({ text: '', size: 8 })],
   });
 
+  // ---------- footer: double green rule, then the college's contacts ----------
+  const footRun = (text: string, link = false) =>
+    new TextRun({ text, font: EN_FONT, size: 24, color: link ? '0000FF' : undefined, underline: link ? { type: UnderlineType.SINGLE } : undefined });
+  const link = (text: string, url: string) => new ExternalHyperlink({ link: url, children: [footRun(text, true)] });
+
   const doc = new Document({
     creator: 'CSE Department Portal',
     title: `Roll Sheet — ${opts.examLine}`,
@@ -248,13 +253,23 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
       properties: {
         page: {
           size: { width: 11906, height: 16838 },
-          margin: { top: 2050, bottom: 700, left: 720, right: 720, header: 250, footer: 288 },
+          margin: { top: 2050, bottom: 700, left: 720, right: 720, header: 250, footer: 250 },
         },
       },
       headers: { default: new Header({ children: [letterhead, headRule] }) },
       footers: {
         default: new Footer({
-          children: [para('Web: www.imperial.edu.bd   email: icekhulna@gmail.com   Phone: 041-763509, Cell: 01711383995', { size: 16, center: true })],
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { before: 0, after: 0 },
+            indent: { left: -347, right: -93 },
+            border: { top: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 24, color: GREEN, space: 6 } },
+            children: [
+              footRun('Web: '), link('www.imperial.edu.bd', 'https://www.imperial.edu.bd'),
+              footRun(' email: '), link('icekhulna@gmail.com', 'mailto:icekhulna@gmail.com'),
+              footRun('  Phone: 041-763509, Cell: 01711383995'),
+            ],
+          })],
         }),
       },
       children: pages.flatMap((blocks, p) => [
