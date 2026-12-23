@@ -120,8 +120,8 @@ export default function MarksSheet({ course, onSaved }: { course: TeacherCourse;
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-slate-200">
         <div>
-          <p className="text-xs font-bold text-indigo-600">{course.course_code} · Semester {course.semester} · {course.credit} credits</p>
-          <h2 className="text-lg font-black text-slate-900">{course.course_name}</h2>
+          <p className="hud-label !text-indigo-600">{course.course_code} · Semester {course.semester} · {course.credit} credits</p>
+          <h2 className="text-xl font-semibold text-slate-900">{course.course_name}</h2>
           <p className="text-xs text-slate-500 mt-0.5">{count} CTs, each out of {max} · {complete} of {roster.length} students complete</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -191,7 +191,7 @@ export default function MarksSheet({ course, onSaved }: { course: TeacherCourse;
         </table>
       </div>
 
-      <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+      <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-300/70 shadow-[0_-2px_0_0_var(--volt)] px-4 py-3 flex items-center justify-between gap-3">
         <p className="text-xs text-slate-500">
           {dirtyIds.length > 0 ? <><b className="text-amber-700">{dirtyIds.length} unsaved</b> change{dirtyIds.length === 1 ? '' : 's'} · </> : 'All changes saved · '}
           Leave a box empty if that CT hasn&apos;t been held yet.
