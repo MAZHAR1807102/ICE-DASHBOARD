@@ -41,6 +41,17 @@ const linesIn = (text: string, column: number) => {
   return Math.max(1, Math.ceil(text.length / perLine));
 };
 
+// Names as typed by students vary ("halima akter tushi", "SALMA KHATUN", "MST.Nasrin"): print them
+// in one style. A word typed all in small or all in capital letters gets a capital first letter, and a
+// title like "Md." gets a space after it. Mixed-case words ("McDonald", "Al-Amin") and initials
+// ("S.M.") are left alone, and so is Bangla.
+export const tidyName = (name: string) =>
+  name
+    .replace(/\b([A-Za-z]{2,4})\.(?=[A-Za-z]{2})/g, '$1. ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[A-Za-z]+/g, (w) => (w.length > 1 && (w === w.toLowerCase() || w === w.toUpperCase()) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w));
+
 const fmt = (n: number) => String(Math.round(n * 100) / 100);
 
 type Line = { subjects: string[]; credit: string; marks: string } | { ditto: true };
@@ -93,10 +104,10 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
   };
 
   const nameLines = (s: RollEntry['student']) => [
-    ['Name Of Student: ', s.name || ''],
-    ['Name (In Bangla): ', s.name_bn || ''],
-    ['Mother’s Name: ', s.mother_name || ''],
-    ['Father’s Name: ', s.father_name || ''],
+    ['Name Of Student: ', tidyName(s.name || '')],
+    ['Name (In Bangla): ', (s.name_bn || '').trim()],
+    ['Mother’s Name: ', tidyName(s.mother_name || '')],
+    ['Father’s Name: ', tidyName(s.father_name || '')],
   ];
 
   const blockHeight = (b: Block) => {
@@ -142,7 +153,7 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
         cell(h('SL No'), 0, { merge: 'restart' }),
         cell(h('Student Roll'), 1, { merge: 'restart' }),
         cell(h('Session'), 2, { merge: 'restart' }),
-        cell(h('Name Of The Examines, Mother`s & Father`s Name'), 3, { merge: 'restart' }),
+        cell(h('Name Of The Examinees, Mother’s & Father’s Name'), 3, { merge: 'restart' }),
         cell(h('Name Of The Subject'), 4, { merge: 'restart' }),
         cell(h('Marks Distribution (Theory)'), 5, { span: 2 }),
       ],
