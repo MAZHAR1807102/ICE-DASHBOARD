@@ -7,13 +7,16 @@ import { Badge, Button, Field, Tabs, cx, inputClass, table } from '../../../comp
 import { useToast } from '../../../components/Providers';
 import { supabase } from '../../../../utils/supabase';
 import { SEMESTERS, type Course, type CourseResult } from '../../../../utils/types';
-import { buildRollEntries, defaultMarksPerCredit, isTheoryCode, semesterTitle, sessionOf, type RollEntry, type RollSubject } from '../../../../utils/rollsheet';
+import { buildRollEntries, defaultMarksPerCredit, isTheoryCode, semesterTitle, sessionOf, type RollEntry, type RollGroup, type RollSubject } from '../../../../utils/rollsheet';
 import { loadExamData, loadSubjectList, type SheetStudent } from '../../../../utils/rollsheet-data';
 
 type FullStudent = SheetStudent;
 type Step = 'exam' | 'subjects' | 'students';
 
-const GROUP_BADGE = { regular: { tone: 'slate', label: 'Regular' }, readd: { tone: 'amber', label: 'Readd' }, backlog: { tone: 'rose', label: 'Backlog' } } as const;
+const GROUP_BADGE = { regular: { tone: 'slate', label: 'Regular' }, readd: { tone: 'amber', label: 'Readd' }, backlog: { tone: 'rose', label: 'Retake' } } as const;
+const NEXT_GROUP: Record<RollGroup, RollGroup> = { regular: 'readd', readd: 'backlog', backlog: 'regular' };
+// The section titles printed on the department's sheets.
+const DEFAULT_LABELS: Record<RollGroup, string> = { regular: 'Regular', readd: 'Irregular', backlog: 'Improvement/Retake' };
 
 // Exams → Roll sheet: choose the exam, check the subject list, check who sits what, download Word.
 export default function RollSheetModal({ onClose }: { onClose: () => void }) {
@@ -21,7 +24,7 @@ export default function RollSheetModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<Step>('exam');
   const [semester, setSemester] = useState(1);
   const [year, setYear] = useState(String(new Date().getFullYear()));
-  const [label, setLabel] = useState('Regular');
+  const [labels, setLabels] = useState<Record<RollGroup, string>>(DEFAULT_LABELS);
   const [degreeLine, setDegreeLine] = useState('B.Sc. in Computer Science & Engineering (CSE)');
   const [marksPerCredit, setMarksPerCredit] = useState(String(defaultMarksPerCredit(1)));
   const [useDitto, setUseDitto] = useState(true);
@@ -108,13 +111,13 @@ export default function RollSheetModal({ onClose }: { onClose: () => void }) {
     try {
       const { buildRollSheetDocx } = await import('../../../../utils/rollsheet-docx');
       const blob = await buildRollSheetDocx({
-        degreeLine, examLine: examLineEdit ?? examLine, label, subjects: subjects.map((s, i) => ({ ...s, position: i })),
+        degreeLine, examLine: examLineEdit ?? examLine, labels, subjects: subjects.map((s, i) => ({ ...s, position: i })),
         entries: listed, marksPerCredit: Number(marksPerCredit) || defaultMarksPerCredit(semester), useDitto,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Roll Sheet - ${(examLineEdit ?? examLine).replace(/[\\/:*?"<>|]/g, '')} (${label}).docx`;
+      a.download = `Roll Sheet - ${(examLineEdit ?? examLine).replace(/[\\/:*?"<>|]/g, '')}.docx`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -140,15 +143,24 @@ export default function RollSheetModal({ onClose }: { onClose: () => void }) {
 
         {step === 'exam' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Semester">
                 <select value={semester} onChange={(e) => { const s = Number(e.target.value); setSemester(s); setMarksPerCredit(String(defaultMarksPerCredit(s))); setExamLineEdit(null); }} className={inputClass}>
                   {SEMESTERS.map((n) => <option key={n} value={n}>Semester {n} — {semesterTitle(n)}</option>)}
                 </select>
               </Field>
               <Field label="Exam year"><input value={year} onChange={(e) => { setYear(e.target.value); setExamLineEdit(null); }} className={inputClass} inputMode="numeric" /></Field>
-              <Field label="Roll sheet type"><input value={label} onChange={(e) => setLabel(e.target.value)} className={inputClass} placeholder="Regular" /></Field>
             </div>
+            <Field label="Section titles" hint="Each group prints as its own section, on new pages, numbered from 1.">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {(['regular', 'readd', 'backlog'] as const).map((g) => (
+                  <label key={g} className="text-xs text-slate-500">
+                    {g === 'regular' ? 'Regular students' : g === 'readd' ? 'Readd students' : 'Retake / improvement'}
+                    <input value={labels[g]} onChange={(e) => setLabels({ ...labels, [g]: e.target.value })} className={cx(inputClass, 'mt-1')} placeholder={DEFAULT_LABELS[g]} />
+                  </label>
+                ))}
+              </div>
+            </Field>
             <Field label="Title lines (as printed)">
               <input value={degreeLine} onChange={(e) => setDegreeLine(e.target.value)} className={cx(inputClass, 'mb-2')} />
               <input value={examLineEdit ?? examLine} onChange={(e) => setExamLineEdit(e.target.value)} className={inputClass} />
@@ -214,8 +226,8 @@ export default function RollSheetModal({ onClose }: { onClose: () => void }) {
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <Badge tone="slate">{counts.regular} regular</Badge>
               <Badge tone="amber">{counts.readd} readd</Badge>
-              <Badge tone="rose">{counts.backlog} backlog</Badge>
-              <span className="text-slate-500">Click a subject to take it off (or put it back on) for that student.</span>
+              <Badge tone="rose">{counts.backlog} retake / improvement</Badge>
+              <span className="text-slate-500">Click a subject to take it off (or put it back on) for that student; click the group badge to move them to another section.</span>
             </div>
             {missingDetails.length > 0 && (
               <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
@@ -233,7 +245,7 @@ export default function RollSheetModal({ onClose }: { onClose: () => void }) {
                         <span className="font-mono text-sm font-semibold text-slate-900">{e.student.ru_id ?? e.student.college_id}</span>
                         <span className="ml-2 text-sm text-slate-700">{e.student.name || '—'}</span>
                         <span className="ml-2 text-xs text-slate-400">{sessionOf(e.student)} · now Sem {e.student.semester}</span>
-                        <span className="ml-2"><Badge tone={GROUP_BADGE[e.group].tone}>{GROUP_BADGE[e.group].label}</Badge></span>
+                        <button className="ml-2" title="Click to change the group (section) this student prints in" onClick={() => setEntries(entries.map((x) => (x.student.id === e.student.id ? { ...x, group: NEXT_GROUP[x.group] } : x)))}><Badge tone={GROUP_BADGE[e.group].tone}>{GROUP_BADGE[e.group].label}</Badge></button>
                       </div>
                       <Button size="xs" variant="ghost" icon={X} onClick={() => setEntries(entries.filter((x) => x.student.id !== e.student.id))} aria-label={`Remove ${e.student.ru_id}`} />
                     </div>

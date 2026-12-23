@@ -4,13 +4,13 @@
 // and marks; the lab subjects share one row. A student whose subjects are the same as the one above
 // gets ",," — except the first student on every page, who always shows all subjects, so each printed
 // page stands on its own. The pages are laid out here (not left to Word) so that is always true.
-import type { RollEntry, RollSubject } from './rollsheet';
+import type { RollEntry, RollGroup, RollSubject } from './rollsheet';
 import { sessionOf } from './rollsheet';
 
 export type RollSheetOptions = {
   degreeLine: string; // "B.Sc. in Computer Science & Engineering (CSE)"
   examLine: string; // "1st Year 1st Semester Final Examination 2025"
-  label: string; // "Regular"
+  labels: Record<RollGroup, string>; // section titles: { regular: "Regular", readd: "Irregular", backlog: "Improvement/Retake" }
   subjects: RollSubject[];
   entries: RollEntry[];
   marksPerCredit: number;
@@ -45,6 +45,8 @@ const fmt = (n: number) => String(Math.round(n * 100) / 100);
 
 type Line = { subjects: string[]; credit: string; marks: string } | { ditto: true };
 type Block = { entry: RollEntry; index: number; lines: Line[] };
+type Page = { group: RollGroup; blocks: Block[] };
+export const ROLL_GROUP_ORDER: RollGroup[] = ['regular', 'readd', 'backlog'];
 
 export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> {
   const d = await import('docx');
@@ -105,27 +107,31 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
   };
 
   // ---------- pages: the first student on a page always shows all subjects ----------
-  const pages: Block[][] = [];
-  let page: Block[] = [];
-  let used = 0;
-  let previous: string | null = null;
-  opts.entries.forEach((entry, index) => {
-    const signature = [...entry.subjects].sort().join('|');
-    const same = opts.useDitto && signature === previous;
-    let block: Block = { entry, index, lines: same && page.length ? [{ ditto: true }] : fullLines(entry.subjects) };
-    let height = blockHeight(block);
-    if (page.length && used + height > ROOM) {
-      pages.push(page);
-      page = [];
-      used = 0;
-      block = { entry, index, lines: fullLines(entry.subjects) };
-      height = blockHeight(block);
-    }
-    page.push(block);
-    used += height;
-    previous = signature;
+  // One section per group (Regular, Irregular, Improvement/Retake), each starting on a new page with
+  // its own title and its own SL numbers from 1.
+  const pages: Page[] = [];
+  ROLL_GROUP_ORDER.forEach((group) => {
+    let page: Block[] = [];
+    let used = 0;
+    let previous: string | null = null;
+    opts.entries.filter((e) => e.group === group).forEach((entry, index) => {
+      const signature = [...entry.subjects].sort().join('|');
+      const same = opts.useDitto && signature === previous;
+      let block: Block = { entry, index, lines: same && page.length ? [{ ditto: true }] : fullLines(entry.subjects) };
+      let height = blockHeight(block);
+      if (page.length && used + height > ROOM) {
+        pages.push({ group, blocks: page });
+        page = [];
+        used = 0;
+        block = { entry, index, lines: fullLines(entry.subjects) };
+        height = blockHeight(block);
+      }
+      page.push(block);
+      used += height;
+      previous = signature;
+    });
+    if (page.length) pages.push({ group, blocks: page });
   });
-  if (page.length) pages.push(page);
 
   // ---------- table heading (on every page; repeated by Word too if a page ever overflows) ----------
   const h = (text: string) => [para(text, { bold: true, center: true, size: 20 })];
@@ -272,9 +278,9 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
           })],
         }),
       },
-      children: pages.flatMap((blocks, p) => [
+      children: pages.flatMap(({ group, blocks }, p) => [
         para(opts.degreeLine, { size: 24, center: true, pageBreak: p > 0 }),
-        para(`${opts.examLine} (${opts.label})`, { size: 24, center: true, after: 60 }),
+        para(`${opts.examLine} (${opts.labels[group]})`, { size: 24, center: true, after: 60 }),
         para('Roll Sheet', { bold: true, size: 26, center: true, underline: true, after: 160 }),
         new Table({
           width: { size: 10466, type: WidthType.DXA },
