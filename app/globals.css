@@ -143,6 +143,13 @@
 .stagger > *:nth-child(8) { animation-delay: 350ms }
 .stagger > *:nth-child(n + 9) { animation-delay: 400ms }
 
+/* Primary actions (the home page's doors): they rise into place but are never invisible, so the
+   way in shows even where animations are throttled. */
+.stagger-rise > * { animation: rise 520ms var(--ease-out) both }
+.stagger-rise > *:nth-child(2) { animation-delay: 60ms }
+.stagger-rise > *:nth-child(3) { animation-delay: 120ms }
+@keyframes rise { from { transform: translateY(14px) } to { transform: none } }
+
 /* Table rows: a quicker, smaller ripple so long lists don't feel slow. */
 .rows-in > tr { animation: row-in 360ms var(--ease-out) both }
 .rows-in > tr:nth-child(2) { animation-delay: 25ms }

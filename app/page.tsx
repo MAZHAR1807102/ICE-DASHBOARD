@@ -56,34 +56,33 @@ export default function Home() {
           <Link href="/login" className="hidden text-sm font-medium text-indigo-50 transition-colors hover:text-white sm:block">Faculty sign in</Link>
         </header>
 
-        <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 pb-14 pt-6 sm:px-6">
+        <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
           <div className="stagger max-w-3xl">
             <div className="flex items-center gap-4">
-              <Image src="/ice-logo.png" alt="" width={186} height={262} priority className="h-16 w-auto drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)] sm:h-20" />
+              <Image src="/ice-logo.png" alt="" width={186} height={262} priority className="h-14 w-auto drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)] sm:h-16" />
               <div>
                 <p className="font-display text-lg font-semibold uppercase tracking-wide text-white sm:text-2xl">Imperial College of Engineering</p>
-                <p className="hud-label mt-1 flex items-center gap-2 !text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Department of Computer Science &amp; Engineering</p>
+                <p className="hud-label mt-1 !text-[11px] !text-indigo-200">Department of Computer Science &amp; Engineering</p>
               </div>
             </div>
-            <h1 className="mt-6 text-5xl font-semibold leading-[0.98] tracking-tight text-white sm:text-7xl">
-              Your department,<br />
-              <span className="bg-gradient-to-r from-volt-400 via-[#d8f3a0] to-[#9fe3ee] bg-clip-text text-transparent">in motion.</span>
+            <h1 className="mt-6 text-[40px] font-semibold leading-[1] tracking-tight text-white sm:text-[56px]">
+              One record<br />for CSE.
             </h1>
-            <p className="mt-6 max-w-xl text-base text-indigo-50/95 sm:text-lg">
+            <p className="mt-4 max-w-xl text-base text-indigo-50/95 sm:text-lg">
               Results, attendance, CT marks and fees for students — and the tools staff and teachers use to keep them up to date.
             </p>
           </div>
 
-          <div className="stagger mt-14 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="stagger-rise mt-10 grid grid-cols-1 gap-3 md:grid-cols-3">
             {PORTALS.map(({ href, no, title, description, signIn, action, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className="group relative flex flex-col overflow-hidden rounded-md bg-[#0d1f24]/75 p-6 ring-1 ring-inset ring-white/20 backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-[#13292f]/85 hover:ring-volt-400/60"
+                className="group relative flex flex-col overflow-hidden rounded-md bg-[#0d1f24]/75 p-6 ring-1 ring-inset ring-white/20 backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-[#13292f]/85 hover:ring-volt-400/60 focus-visible:-translate-y-1 focus-visible:bg-[#13292f]/85 focus-visible:ring-volt-400/60"
               >
-                <span aria-hidden className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-volt-400 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100" />
+                <span aria-hidden className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-volt-400 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100 group-focus-visible:scale-x-100" />
                 <span className="flex items-center justify-between">
-                  <span className="flex size-10 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/20 transition-colors group-hover:bg-volt-500 group-hover:text-indigo-900">
+                  <span className="flex size-10 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/20 transition-colors group-hover:bg-volt-500 group-hover:text-indigo-900 group-focus-visible:bg-volt-500 group-focus-visible:text-indigo-900">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <span className="font-display text-sm font-semibold tracking-widest text-indigo-200/80">{no}</span>
@@ -91,8 +90,8 @@ export default function Home() {
                 <h2 className="mt-5 text-xl font-semibold text-white">{title}</h2>
                 <p className="mt-1 flex-1 text-sm text-indigo-50/90">{description}</p>
                 <p className="mt-5 border-t border-white/15 pt-3 text-xs font-medium text-indigo-100/90">{signIn}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-volt-400">
-                  {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors duration-300 group-hover:text-volt-400 group-focus-visible:text-volt-400">
+                  {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" aria-hidden />
                 </span>
               </Link>
             ))}
