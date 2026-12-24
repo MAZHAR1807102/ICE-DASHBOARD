@@ -55,8 +55,8 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
       {/* PROFILE HERO */}
       {/* Like a boarding pass: ink panel, dot grid, a hazard-striped band, a yellow edge, small labels. */}
       <div className="relative overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700">
-        <Artwork tone="dark" intensity="bold" className="absolute inset-0 animate-[fade-in_2s_var(--ease-out)_both]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(13,31,36,0.6),transparent_70%)]" />
+        <Artwork tone="dark" intensity="bold" className="absolute inset-0 animate-[fade-in_2s_var(--ease-out)_both] [mask-image:linear-gradient(90deg,rgba(0,0,0,0.2)_0%,rgba(0,0,0,0.3)_50%,black_90%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(13,31,36,0.7),transparent_75%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" />
         <div className="relative max-w-6xl mx-auto px-4 pt-8 pb-6">
           <p className="hud-label mb-4 flex items-center gap-2 !text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Student record // Dept. of CSE</p>

@@ -43,13 +43,13 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       <div className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#0d1f24]">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_70%_20%,#1f4750_0%,#122a30_45%,#0a181c_100%)]" aria-hidden />
-        <Artwork tone="dark" intensity="bold" className="absolute inset-0 -z-10 animate-[fade-in_2.4s_var(--ease-out)_both]" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_30%_50%,rgba(10,24,28,0.6),transparent_75%)]" aria-hidden />
+        <Artwork tone="dark" intensity="bold" className="absolute inset-0 -z-10 animate-[fade-in_2.4s_var(--ease-out)_both] [mask-image:linear-gradient(90deg,rgba(0,0,0,0.22)_0%,rgba(0,0,0,0.3)_45%,black_80%)] max-md:[mask-image:linear-gradient(180deg,rgba(0,0,0,0.25),rgba(0,0,0,0.35)_70%,black)]" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_28%_48%,rgba(10,24,28,0.7),transparent_80%)]" aria-hidden />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" aria-hidden />
 
         <header className="relative mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
           <Brand subtitle="Imperial College of Engineering" inverted />
-          <Link href="/login" className="hidden text-sm font-medium text-indigo-100/80 transition-colors hover:text-white sm:block">Faculty sign in</Link>
+          <Link href="/login" className="hidden text-sm font-medium text-indigo-50 transition-colors hover:text-white sm:block">Faculty sign in</Link>
         </header>
 
         <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 pb-14 pt-6 sm:px-6">
@@ -59,7 +59,7 @@ export default function Home() {
               Your department,<br />
               <span className="bg-gradient-to-r from-volt-400 via-[#d8f3a0] to-[#9fe3ee] bg-clip-text text-transparent">in motion.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base text-indigo-100/80 sm:text-lg">
+            <p className="mt-6 max-w-xl text-base text-indigo-50/95 sm:text-lg">
               Results, attendance, CT marks and fees for students — and the tools staff and teachers use to keep them up to date.
             </p>
           </div>
@@ -69,17 +69,17 @@ export default function Home() {
               <Link
                 key={href}
                 href={href}
-                className="group relative flex flex-col overflow-hidden rounded-md bg-white/[0.06] p-6 ring-1 ring-inset ring-white/15 backdrop-blur-md transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-white/[0.11] hover:ring-volt-400/60"
+                className="group relative flex flex-col overflow-hidden rounded-md bg-[#0d1f24]/75 p-6 ring-1 ring-inset ring-white/20 backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-[#13292f]/85 hover:ring-volt-400/60"
               >
                 <span aria-hidden className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-volt-400 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100" />
                 <span className="flex items-center justify-between">
                   <span className="flex size-10 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/20 transition-colors group-hover:bg-volt-500 group-hover:text-indigo-900">
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  <span className="font-display text-sm font-semibold tracking-widest text-indigo-200/60">{no}</span>
+                  <span className="font-display text-sm font-semibold tracking-widest text-indigo-200/80">{no}</span>
                 </span>
                 <h2 className="mt-5 text-xl font-semibold text-white">{title}</h2>
-                <p className="mt-1 flex-1 text-sm text-indigo-100/70">{description}</p>
+                <p className="mt-1 flex-1 text-sm text-indigo-50/90">{description}</p>
                 <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-volt-400">
                   {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                 </span>
@@ -88,7 +88,7 @@ export default function Home() {
           </div>
         </section>
 
-        <p className="hud-label relative mx-auto w-full max-w-6xl px-4 pb-6 !text-indigo-200/60 sm:px-6">Move the pointer — the current follows you</p>
+        <p className="hud-label relative mx-auto w-full max-w-6xl px-4 pb-6 !text-indigo-200/80 sm:px-6">Move the pointer — the current follows you</p>
       </div>
 
       <section className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 py-20 sm:grid-cols-3 sm:px-6">
