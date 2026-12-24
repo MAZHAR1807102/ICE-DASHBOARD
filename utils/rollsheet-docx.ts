@@ -49,8 +49,19 @@ export const tidyName = (name: string) =>
   name
     .replace(/\b([A-Za-z]{2,4})\.(?=[A-Za-z]{2})/g, '$1. ')
     .replace(/\s+/g, ' ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
     .trim()
     .replace(/[A-Za-z]+/g, (w) => (w.length > 1 && (w === w.toLowerCase() || w === w.toUpperCase()) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w));
+
+// Subject titles as typed ("Introduction to computer Systems"): a word typed all in small letters gets a
+// capital first letter, except short joining words (to, of, and…) after the first word. Other words are left alone.
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
+export const tidyTitle = (title: string) =>
+  title
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[A-Za-z]+/g, (w, at: number) => (w === w.toLowerCase() && (at === 0 || !SMALL_WORDS.has(w)) ? w[0].toUpperCase() + w.slice(1) : w));
 
 const fmt = (n: number) => String(Math.round(n * 100) / 100);
 
@@ -87,7 +98,7 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
   const subjectsByCode = new Map(opts.subjects.map((s) => [s.course_code, s]));
   const subjectName = (code: string) => {
     const sub = subjectsByCode.get(code);
-    return sub?.title?.trim() ? `${code}: ${sub.title.trim()}` : code;
+    return sub?.title?.trim() ? `${code}: ${tidyTitle(sub.title)}` : code;
   };
 
   // A student's full subject list: one row per theory subject (credit, marks), then one row for all labs.
@@ -105,7 +116,7 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
 
   const nameLines = (s: RollEntry['student']) => [
     ['Name Of Student: ', tidyName(s.name || '')],
-    ['Name (In Bangla): ', (s.name_bn || '').trim()],
+    ['Name (In Bangla): ', tidyName(s.name_bn || '')],
     ['Mother’s Name: ', tidyName(s.mother_name || '')],
     ['Father’s Name: ', tidyName(s.father_name || '')],
   ];
@@ -153,7 +164,7 @@ export async function buildRollSheetDocx(opts: RollSheetOptions): Promise<Blob> 
         cell(h('SL No'), 0, { merge: 'restart' }),
         cell(h('Student Roll'), 1, { merge: 'restart' }),
         cell(h('Session'), 2, { merge: 'restart' }),
-        cell(h('Name Of The Examinees, Mother’s & Father’s Name'), 3, { merge: 'restart' }),
+        cell(h('Name of the Examinee, Mother’s & Father’s Names'), 3, { merge: 'restart' }),
         cell(h('Name Of The Subject'), 4, { merge: 'restart' }),
         cell(h('Marks Distribution (Theory)'), 5, { span: 2 }),
       ],
