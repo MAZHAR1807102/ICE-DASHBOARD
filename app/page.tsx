@@ -9,7 +9,8 @@ const PORTALS = [
     href: '/student-login',
     no: '01',
     title: 'Student Portal',
-    description: 'Results and CGPA, CT marks, attendance, fees and notices.',
+    description: 'Results and CGPA, CT marks, attendance, fees, notices and online tests.',
+    signIn: 'RU ID and password',
     action: 'Student sign in',
     icon: UserRound,
   },
@@ -17,7 +18,8 @@ const PORTALS = [
     href: '/teacher-login',
     no: '02',
     title: 'Course Teachers',
-    description: 'Enter CT marks for the courses you teach. Sign in with an emailed link.',
+    description: 'Enter CT marks for the courses you teach.',
+    signIn: 'No password: we email you a link',
     action: 'Teacher sign in',
     icon: ClipboardEdit,
   },
@@ -25,7 +27,8 @@ const PORTALS = [
     href: '/login',
     no: '03',
     title: 'Faculty Portal',
-    description: 'Finance, academic coordination, exams and the department overview.',
+    description: 'Head of department, finance, academic coordinator, exam office and advisors.',
+    signIn: 'Department email and password',
     action: 'Faculty sign in',
     icon: ShieldCheck,
   },
@@ -72,7 +75,7 @@ export default function Home() {
           </div>
 
           <div className="stagger mt-14 grid grid-cols-1 gap-3 md:grid-cols-3">
-            {PORTALS.map(({ href, no, title, description, action, icon: Icon }) => (
+            {PORTALS.map(({ href, no, title, description, signIn, action, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
@@ -87,12 +90,19 @@ export default function Home() {
                 </span>
                 <h2 className="mt-5 text-xl font-semibold text-white">{title}</h2>
                 <p className="mt-1 flex-1 text-sm text-indigo-50/90">{description}</p>
+                <p className="mt-5 border-t border-white/15 pt-3 text-xs font-medium text-indigo-100/90">{signIn}</p>
                 <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-volt-400">
                   {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                 </span>
               </Link>
             ))}
           </div>
+          <p className="mt-5 text-sm text-indigo-100/90">
+            Trouble signing in? Students: the academic office resets passwords. Anyone else:{' '}
+            <a href="mailto:icekhulna@gmail.com" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">icekhulna@gmail.com</a>
+            {' · '}
+            <a href="tel:041763509" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">041-763509</a>
+          </p>
         </section>
 
         <p className="hud-label relative mx-auto w-full max-w-6xl px-4 pb-6 !text-indigo-200/80 sm:px-6">Move the pointer — the current follows you</p>
@@ -108,8 +118,15 @@ export default function Home() {
         ))}
       </section>
 
-      <footer className="border-t border-slate-200 py-8 text-center text-xs text-slate-400">
-        © {new Date().getFullYear()} Department of CSE · Imperial College of Engineering
+      <footer className="border-t border-slate-200 px-4 py-8 text-center text-xs text-slate-500">
+        <p>© {new Date().getFullYear()} Department of CSE · Imperial College of Engineering</p>
+        <p className="mt-1.5">
+          <a href="https://www.imperial.edu.bd" className="hover:text-slate-900 hover:underline">www.imperial.edu.bd</a>
+          {' · '}
+          <a href="mailto:icekhulna@gmail.com" className="hover:text-slate-900 hover:underline">icekhulna@gmail.com</a>
+          {' · '}
+          <a href="tel:041763509" className="hover:text-slate-900 hover:underline">041-763509</a>
+        </p>
       </footer>
     </div>
   );
