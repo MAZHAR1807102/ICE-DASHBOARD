@@ -56,7 +56,7 @@ export default function LedgerTable({ students, cohorts, showSemester, onPayment
                   <p className="text-xs text-slate-500">{s.college_id} · RU {s.ru_id || '—'} · {isActive(s) ? `Sem ${s.semester}` : <b className="font-semibold text-violet-700">Graduated</b>}</p>
                 </td>
                 <td className={`${table.td} text-center`}>
-                  <Badge tone={attendance < MIN_ATTENDANCE_PERCENT ? 'rose' : 'emerald'}>{attendance}%</Badge>
+                  {s.attendance_percentage === null ? <Badge tone="slate">Not published</Badge> : <Badge tone={attendance < MIN_ATTENDANCE_PERCENT ? 'rose' : 'emerald'}>{attendance}%</Badge>}
                 </td>
                 <Due due={s.monthly_due || 0} rate={s.agreed_monthly_fee || 0} />
                 <Due due={s.semester_due || 0} rate={s.agreed_semester_fee || 0} />

@@ -192,7 +192,7 @@ export default function ExaminationDashboard() {
                         <p className="font-medium text-slate-900">{student.name}{cohorts.get(student.id) === 'readd' && <ReaddBadge />}</p>
                         <p className="text-xs text-slate-500">{student.college_id} · RU {student.ru_id || '—'} · Sem {student.semester}</p>
                       </td>
-                      <td className={`${table.td} text-center`}><Badge tone={attendance < MIN_ATTENDANCE_PERCENT ? 'rose' : 'emerald'}>{attendance}%</Badge></td>
+                      <td className={`${table.td} text-center`}>{student.attendance_percentage === null ? <Badge tone="slate">Not published</Badge> : <Badge tone={attendance < MIN_ATTENDANCE_PERCENT ? 'rose' : 'emerald'}>{attendance}%</Badge>}</td>
                       <td className={`${table.td} text-center font-semibold tabular-nums text-slate-900`}>{Number(student.cgpa) > 0 ? Number(student.cgpa).toFixed(2) : '—'}</td>
                       <td className={`${table.td} text-center tabular-nums text-slate-600`}>{Number(student.credits_earned) > 0 ? `${Number(student.credits_earned)}/${DEGREE_CREDITS}` : '—'}</td>
                       <td className={`${table.td} text-center tabular-nums ${(student.backlogs || 0) > 0 ? 'font-semibold text-rose-600' : 'text-slate-400'}`}>{student.backlogs || 0}</td>

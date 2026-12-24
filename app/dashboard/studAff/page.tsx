@@ -105,7 +105,8 @@ export default function StudentAffairsPage() {
   };
 
   const handleAttendanceFines = async () => {
-    const targets = filteredStudents.filter((s) => isActive(s) && (s.attendance_percentage || 0) < MIN_ATTENDANCE_PERCENT);
+    // Students whose attendance is not published yet (blank) are not fined.
+    const targets = filteredStudents.filter((s) => isActive(s) && s.attendance_percentage !== null && s.attendance_percentage < MIN_ATTENDANCE_PERCENT);
     if (targets.length === 0) return toast.info(`No students in this view are below ${MIN_ATTENDANCE_PERCENT}% attendance.`);
     const ok = await confirm({
       title: `Fine ${targets.length} students ${taka(ATTENDANCE_FINE)}?`,

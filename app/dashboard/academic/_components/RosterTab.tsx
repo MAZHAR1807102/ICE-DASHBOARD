@@ -191,7 +191,9 @@ export default function RosterTab({ students, cohorts, showSemester, course, mar
                           <Button size="xs" variant="secondary" icon={Save} loading={savingId === student.id} onClick={() => handleSaveAttendance(student.id)} aria-label="Save attendance">Save</Button>
                         </div>
                       ) : (
-                        <Badge tone={globalAtt < MIN_ATTENDANCE_PERCENT ? 'rose' : 'emerald'}>{globalAtt}%</Badge>
+                        student.attendance_percentage == null
+                          ? <Badge tone="slate">Not published</Badge>
+                          : <Badge tone={globalAtt < MIN_ATTENDANCE_PERCENT ? 'rose' : 'emerald'}>{globalAtt}%</Badge>
                       )}
                     </td>
                     <td className={`${table.td} text-center`}>
