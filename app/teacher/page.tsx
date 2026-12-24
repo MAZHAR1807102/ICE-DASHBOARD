@@ -6,7 +6,7 @@ import Brand from '../components/Brand';
 import UserMenu from '../components/UserMenu';
 import { useSessionUser } from '../../utils/useSessionUser';
 import { ClipboardEdit, Code2 } from 'lucide-react';
-import { EmptyState, Tabs } from '../components/ui';
+import { EmptyState, Tabs, Skeleton } from '../components/ui';
 import JudgeManager from '../components/judge/JudgeManager';
 import GradeCalculatorButton from '../components/GradeCalculator';
 import MarksSheet, { type TeacherCourse } from './_components/MarksSheet';
@@ -64,7 +64,11 @@ export default function TeacherPortal() {
       <main key="marks" className="relative max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[18rem_1fr] gap-5 items-start animate-page-in">
         <aside className="stagger space-y-2">
           <h1 className="hud-label mb-2 flex items-center gap-2 px-1 !text-[10.5px]"><span className="size-2 bg-volt-500 ring-1 ring-indigo-600" aria-hidden />My courses</h1>
-          {courses === null && <p className="text-sm text-slate-500 px-1">Loading…</p>}
+          {courses === null && [0, 1, 2].map((i) => (
+            <div key={i} className="space-y-2 rounded-md bg-white p-4 ring-1 ring-slate-300/70" style={{ opacity: 1 - i * 0.2 }} role="status" aria-label="Loading">
+              <Skeleton className="h-3 w-20" /><Skeleton className="h-4 w-44" /><Skeleton className="h-3 w-32" />
+            </div>
+          ))}
           {courses?.length === 0 && (
             <div className="hud-corners bg-white rounded-md ring-1 ring-slate-300/70 p-4 text-sm text-slate-600">
               No courses are assigned to <b>{user?.email}</b> yet. Ask the academic office to add you as the course teacher.

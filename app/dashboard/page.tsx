@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, BookOpenCheck, CalendarCheck, ClipboardCheck, GraduationCap, ShieldCheck, Users, UsersRound, Wallet } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
+import { SkeletonRows, usePageHold } from '../components/PageStage';
+import { swr } from '../../utils/swr';
 import { MIN_ATTENDANCE_PERCENT } from '../../utils/eligibility';
 import { isActive, totalDue, type Student } from '../../utils/types';
 import { useSessionUser } from '../../utils/useSessionUser';
@@ -37,14 +39,15 @@ export default function HodDashboard() {
   const [courseCount, setCourseCount] = useState(0);
 
   useEffect(() => {
-    Promise.all([
+    swr('overview', () => Promise.all([
       supabase.from('master_students').select('*'),
       supabase.from('courses').select('id', { count: 'exact', head: true }),
-    ]).then(([studentRes, courseRes]) => {
+    ]), ([studentRes, courseRes]) => {
       setStudents((studentRes.data as Student[]) ?? []);
       setCourseCount(courseRes.count ?? 0);
     });
   }, []);
+  usePageHold(students === null);
 
   const firstName = user?.name?.split(' ')[0];
   const everyone = students ?? [];
@@ -80,7 +83,7 @@ export default function HodDashboard() {
             actions={<Badge tone={escalations.length ? 'rose' : 'emerald'}>{escalations.length} students</Badge>}
           />
           {escalations.length === 0 ? (
-            <EmptyState icon={ShieldCheck} title={loading ? 'Loading…' : 'Nothing needs attention'} body={loading ? undefined : 'No blocked registrations, severe debts or failing students right now.'} />
+            loading ? <SkeletonRows rows={5} /> : <EmptyState icon={ShieldCheck} title="Nothing needs attention" body="No blocked registrations, severe debts or failing students right now." />
           ) : (
             <div className={`${table.wrap} max-h-[28rem] overflow-y-auto`}>
               <table className={table.table}>

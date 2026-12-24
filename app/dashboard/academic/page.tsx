@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classifyCohorts, matchesCohort, orderByCohort, type CohortFilter } from '../../../utils/cohort';
 import { ArrowUpCircle, BookOpen, CalendarCheck, ClipboardList, GraduationCap, FileInput, Megaphone, UserPlus, UsersRound } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { SkeletonRows, usePageHold } from '../../components/PageStage';
+import { swr } from '../../../utils/swr';
 import { SEMESTERS, isActive, isRunning, type Course, type CtMark, type Notice, type Student, type Teacher } from '../../../utils/types';
 import { Button, Card, CohortSelect, PageHeader, SemesterChips, Tabs, inputClass } from '../../components/ui';
 import { useStoredState } from '../../../utils/useStoredState';
@@ -27,6 +29,7 @@ export default function AcademicDashboard() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [marks, setMarks] = useState<{ course: string; rows: Record<string, CtMark> }>({ course: '', rows: {} });
+  const [loaded, setLoaded] = useState(false);
   const [version, setVersion] = useState(0); // bumps on every reload so tabs reset their unsaved edits
 
   const [activeTab, setActiveTab] = useState<Tab>('roster');
@@ -42,32 +45,35 @@ export default function AcademicDashboard() {
   const setSelectedSemester = (value: string) => { setSelectedSemesterRaw(value); setSelectedCourseCode(''); };
   const semesterCounts = students.reduce<Record<number, number>>((m, s) => ({ ...m, [s.semester]: (m[s.semester] ?? 0) + 1 }), {});
 
-  const loadData = useCallback(() =>
-    Promise.all([
+  // `cached`: the first view may start from the remembered data; reloads after a change never do.
+  const loadData = useCallback((cached?: boolean) =>
+    swr('academic', () => Promise.all([
       supabase.from('master_students').select('*').order('ru_id', { ascending: false }),
       supabase.from('courses').select('*').order('semester', { ascending: true }),
       supabase.from('department_notices').select('*').order('created_at', { ascending: false }),
       supabase.from('teachers').select('*').order('name'),
-    ]).then(([studentRes, courseRes, noticeRes, teacherRes]) => {
+    ]), ([studentRes, courseRes, noticeRes, teacherRes]) => {
       if (studentRes.data) setStudents((studentRes.data as Student[]).filter(isActive));
       if (courseRes.data) setCourses(courseRes.data as Course[]);
       if (noticeRes.data) setNotices(noticeRes.data as Notice[]);
       if (teacherRes.data) setTeachers(teacherRes.data as Teacher[]);
+      setLoaded(true);
       setVersion((v) => v + 1);
-    }), []);
+    }, { cached: cached === true }), []);
 
-  const loadMarks = useCallback((courseCode: string) =>
-    supabase.from('ct_marks').select('*').eq('course_code', courseCode).then(({ data }) => {
+  const loadMarks = useCallback((courseCode: string, cached?: boolean) =>
+    swr(`marks:${courseCode}`, () => supabase.from('ct_marks').select('*').eq('course_code', courseCode), ({ data }) => {
       setMarks({ course: courseCode, rows: Object.fromEntries((data ?? []).map((m: CtMark) => [m.student_id, m])) });
       setVersion((v) => v + 1);
-    }), []);
+    }, { cached: cached === true }), []);
 
   useEffect(() => {
-    loadData();
+    loadData(true);
   }, [loadData]);
+  usePageHold(!loaded);
 
   useEffect(() => {
-    if (selectedCourseCode) loadMarks(selectedCourseCode);
+    if (selectedCourseCode) loadMarks(selectedCourseCode, true);
   }, [selectedCourseCode, loadMarks]);
 
   const reload = () => {
@@ -135,7 +141,8 @@ export default function AcademicDashboard() {
       )}
 
       <Card className="overflow-hidden">
-        {activeTab === 'roster' && (
+        {!loaded && <SkeletonRows rows={8} />}
+        {loaded && activeTab === 'roster' && (
           <RosterTab
             key={tabKey}
             students={displayedStudents}
@@ -148,10 +155,10 @@ export default function AcademicDashboard() {
             onEditStudent={(student) => setStudentModal({ student })}
           />
         )}
-        {activeTab === 'ct_marks' && (
+        {loaded && activeTab === 'ct_marks' && (
           <CtMarksTab key={tabKey} students={displayedStudents} cohorts={cohorts} course={currentCourse} marks={courseMarks} onChanged={reload} showMessage={showMessage} />
         )}
-        {activeTab === 'curriculum' && (
+        {loaded && activeTab === 'curriculum' && (
           <CurriculumTab
             key={selectedSemester}
             courses={displayedCourses}
@@ -163,8 +170,8 @@ export default function AcademicDashboard() {
             onCourseDeleted={(code) => { if (code === selectedCourseCode) setSelectedCourseCode(''); }}
           />
         )}
-        {activeTab === 'teachers' && <TeachersTab teachers={teachers} courses={courses} onChanged={reload} showMessage={showMessage} />}
-        {activeTab === 'notices' && <NoticesTab notices={notices} onChanged={reload} showMessage={showMessage} />}
+        {loaded && activeTab === 'teachers' && <TeachersTab teachers={teachers} courses={courses} onChanged={reload} showMessage={showMessage} />}
+        {loaded && activeTab === 'notices' && <NoticesTab notices={notices} onChanged={reload} showMessage={showMessage} />}
       </Card>
 
       {isImportOpen && (

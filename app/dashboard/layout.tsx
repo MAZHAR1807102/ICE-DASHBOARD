@@ -9,6 +9,7 @@ import UserMenu from '../components/UserMenu';
 import { useSessionUser } from '../../utils/useSessionUser';
 import { DASHBOARD_ACCESS } from '../../utils/auth';
 import { useSlidingHighlight } from '../components/motion';
+import { PageStage } from '../components/PageStage';
 
 // Access to /dashboard/* is checked on the server in proxy.ts before this renders,
 // and every query is filtered by the database's Row Level Security policies.
@@ -36,10 +37,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   );
   const isActive = (href: string) => (href === '/dashboard' ? pathname === href : pathname.startsWith(href));
 
-  // A thin bar runs along the top from the click until the next page is on screen.
+  // A thin bar runs along the top from the click until the next page is on screen with its data.
   const [going, setGoing] = useState<string | null>(null);
+  const [readyPath, setReadyPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const loading = going !== null && going !== pathname;
+  const loading = (going !== null && going !== pathname) || readyPath !== pathname;
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
@@ -71,8 +73,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           nav('scroll-thin flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 xl:hidden')
         )}
       </header>
-      {/* Keyed by page, so each page glides in when you arrive. */}
-      <main key={pathname} className="relative mx-auto max-w-7xl animate-page-in px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      {/* Each page waits for its first data, then glides in once (see PageStage). */}
+      <main className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <PageStage key={pathname} onShown={() => setReadyPath(pathname)}>{children}</PageStage>
+      </main>
     </div>
   );
 }

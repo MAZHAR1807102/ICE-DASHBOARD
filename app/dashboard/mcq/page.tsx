@@ -6,6 +6,8 @@ import Modal from '../../components/Modal';
 import { Badge, Button, Card, EmptyState, PageHeader, cx, table } from '../../components/ui';
 import { useConfirm, useToast } from '../../components/Providers';
 import { supabase } from '../../../utils/supabase';
+import { SkeletonRows, usePageHold } from '../../components/PageStage';
+import { swr } from '../../../utils/swr';
 import type { McqExam } from '../../../utils/mcq';
 import ExamEditor from './_components/ExamEditor';
 import ExamResults from './_components/ExamResults';
@@ -28,21 +30,23 @@ export default function McqExamsPage() {
   const [sharing, setSharing] = useState<Row | null>(null);
   const [busy, setBusy] = useState('');
 
-  const load = useCallback(() => {
-    Promise.all([
+  // `cached`: the first view may start from the remembered data; reloads after a change never do.
+  const load = useCallback((cached?: unknown) => {
+    swr('mcq', () => Promise.all([
       supabase.from('mcq_exams').select('*').order('created_at', { ascending: false }),
       supabase.from('mcq_attempts').select('exam_id, submitted_at'),
-    ]).then(([e, a]) => {
-      if (e.error) return toast.error(`Could not load exams: ${e.error.message}`);
+    ]), ([e, a]) => {
+      if (e.error) { setExams((x) => x ?? []); return toast.error(`Could not load exams: ${e.error.message}`); }
       const attempts = (a.data ?? []) as { exam_id: string; submitted_at: string | null }[];
       setExams(((e.data ?? []) as McqExam[]).map((x) => ({
         ...x,
         joined: attempts.filter((t) => t.exam_id === x.id).length,
         submitted: attempts.filter((t) => t.exam_id === x.id && t.submitted_at).length,
       })));
-    });
+    }, { cached: cached === true });
   }, [toast]);
-  useEffect(load, [load]);
+  useEffect(() => load(true), [load]);
+  usePageHold(exams === null);
 
   const manage = async (exam: Row, action: 'open' | 'close') => {
     const ok = await confirm(action === 'open'
@@ -79,7 +83,7 @@ export default function McqExamsPage() {
 
       <Card>
         {exams === null ? (
-          <p className="py-12 text-center text-sm text-slate-500">Loading…</p>
+          <SkeletonRows rows={4} />
         ) : exams.length === 0 ? (
           <EmptyState icon={FileQuestion} title="No MCQ exams yet" body="Create one, upload the question set as a PDF, check the answers, then open it for a semester." action={<Button icon={Plus} onClick={() => setEditing('new')}>New exam</Button>} />
         ) : (

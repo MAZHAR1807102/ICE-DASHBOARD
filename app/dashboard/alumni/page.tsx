@@ -3,6 +3,8 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Download, Eye, GraduationCap, Search, Trophy, Wallet } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { SkeletonRows, usePageHold } from '../../components/PageStage';
+import { swr } from '../../../utils/swr';
 import { toCsv } from '../../../utils/csv';
 import { sessionOf } from '../../../utils/rollsheet';
 import { DEGREE_CREDITS, totalDue, type Student } from '../../../utils/types';
@@ -19,17 +21,17 @@ export default function AlumniPage() {
   const [year, setYear] = useState('All');
 
   useEffect(() => {
-    supabase
+    swr('alumni', () => supabase
       .from('master_students')
       .select('*')
       .eq('status', 'graduated')
       .order('graduated_at', { ascending: false })
-      .order('ru_id', { ascending: true })
-      .then(({ data, error }) => {
-        if (error) toast.error(`Could not load alumni: ${error.message}`);
-        setAlumni((data ?? []) as Student[]);
-      });
+      .order('ru_id', { ascending: true }), ({ data, error }, fresh) => {
+      if (error && fresh) toast.error(`Could not load alumni: ${error.message}`);
+      setAlumni((data ?? []) as Student[]);
+    });
   }, [toast]);
+  usePageHold(alumni === null);
 
   const years = useMemo(() => [...new Set((alumni ?? []).map(yearOf).filter((y): y is number => y !== null))].sort((a, b) => b - a), [alumni]);
   const shown = useMemo(() => {
@@ -85,7 +87,7 @@ export default function AlumniPage() {
         </div>
 
         {alumni === null ? (
-          <div className="p-12 text-center text-sm text-slate-500">Loading alumni…</div>
+          <SkeletonRows rows={6} />
         ) : shown.length === 0 ? (
           <EmptyState
             icon={GraduationCap}

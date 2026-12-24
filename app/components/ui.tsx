@@ -115,7 +115,10 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'slate', foote
         <p className="hud-label !text-[10.5px]">{label}</p>
         {Icon && <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-md ring-1 ring-inset transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-90', TONES[tone].icon)}><Icon className="size-[18px] transition-transform duration-500 group-hover:-rotate-90" aria-hidden /></span>}
       </div>
-      <p className={cx('mt-1 font-display text-3xl font-semibold tabular-nums sm:text-[34px]', TONES[tone].value)}><AnimatedNumber value={value} /></p>
+      {/* "—" means still loading: a shimmer the size of the number. */}
+      {value === '—'
+        ? <Skeleton className="mb-1 mt-2.5 h-8 w-28" />
+        : <p className={cx('mt-1 font-display text-3xl font-semibold tabular-nums sm:text-[34px]', TONES[tone].value)}><AnimatedNumber value={value} /></p>}
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
       {footer && <div className="mt-3">{footer}</div>}
     </Card>

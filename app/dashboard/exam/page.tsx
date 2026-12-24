@@ -4,6 +4,8 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { classifyCohorts, groupHeadings, matchesCohort, orderByCohort, type CohortFilter } from '../../../utils/cohort';
 import { Ban, Calculator, CalendarCheck, CheckCircle2, Clock, FileBadge, FileStack, FlaskConical, FolderOpen, GraduationCap, History, IdCard, NotebookTabs, ScanSearch, ScrollText, Search, Sheet, Users } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { SkeletonRows, usePageHold } from '../../components/PageStage';
+import { swr } from '../../../utils/swr';
 import { MIN_ATTENDANCE_PERCENT } from '../../../utils/eligibility';
 import { DEGREE_CREDITS, type Student } from '../../../utils/types';
 import { Badge, Button, Card, CohortSelect, EmptyState, GroupHeading, PageHeader, ReaddBadge, SemesterChips, StatCard, inputClass, table } from '../../components/ui';
@@ -31,6 +33,7 @@ export default function ExaminationDashboard() {
   const toast = useToast();
   const confirm = useConfirm();
   const [students, setStudents] = useState<ExamStudent[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [selectedSemester, setSelectedSemester] = useStoredState<string>('exam.semester', 'All');
   const [search, setSearch] = useState('');
   const [cohortFilter, setCohortFilter] = useStoredState<CohortFilter>('exam.cohort', 'all', ['all', 'regular', 'readd']);
@@ -49,19 +52,21 @@ export default function ExaminationDashboard() {
   const [isTopSheetOpen, setIsTopSheetOpen] = useState(false);
   const [isGradeOpen, setIsGradeOpen] = useState(false);
 
-  const fetchExamData = useCallback(() =>
-    supabase
+  // `cached`: the first view may start from the remembered data; reloads after a change never do.
+  const fetchExamData = useCallback((cached?: unknown) =>
+    swr('exams', () => supabase
       .from('master_students')
       .select('id, college_id, ru_id, name, semester, exam_reg_status, backlogs, internal_marks_status, attendance_percentage, cgpa, credits_earned')
       .eq('status', 'active')
-      .order('college_id', { ascending: true })
-      .then(({ data, error }) => {
-        if (!error && data) setStudents(data as ExamStudent[]);
-      }), []);
+      .order('college_id', { ascending: true }), ({ data, error }) => {
+      if (!error && data) setStudents(data as ExamStudent[]);
+      setLoaded(true);
+    }, { cached: cached === true }), []);
 
   useEffect(() => {
-    fetchExamData();
+    fetchExamData(true);
   }, [fetchExamData]);
+  usePageHold(!loaded);
 
   const updateExamStatus = async (id: string, status: string) => {
     setUpdatingId(id);
@@ -155,7 +160,9 @@ export default function ExaminationDashboard() {
         </div>
         <SemesterChips value={selectedSemester} onChange={setSelectedSemester} counts={semesterCounts} className="border-b border-slate-100 px-4 py-3" />
 
-        {displayedStudents.length === 0 ? (
+        {!loaded ? (
+          <SkeletonRows rows={8} />
+        ) : displayedStudents.length === 0 ? (
           <EmptyState icon={FileBadge} title="No students found" />
         ) : (
           <div className={table.wrap}>

@@ -157,7 +157,7 @@
 
 /* Loading placeholder that shimmers. */
 .skeleton {
-  background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
+  background: linear-gradient(90deg, #cfe3e8 25%, #e8f3f6 37%, #cfe3e8 63%);
   background-size: 400% 100%;
   animation: var(--animate-shimmer);
 }

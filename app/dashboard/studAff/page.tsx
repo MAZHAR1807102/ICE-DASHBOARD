@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classifyCohorts, matchesCohort, orderByCohort, type CohortFilter } from '../../../utils/cohort';
 import { AlertTriangle, BadgeCheck, CalendarRange, GraduationCap, Landmark, Search, Wallet } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { SkeletonRows, usePageHold } from '../../components/PageStage';
+import { swr } from '../../../utils/swr';
 import { MIN_ATTENDANCE_PERCENT } from '../../../utils/eligibility';
 import { isActive, totalDue, type Student } from '../../../utils/types';
 import { Button, Card, CohortSelect, PageHeader, SemesterChips, StatCard, inputClass, taka } from '../../components/ui';
@@ -29,21 +31,22 @@ export default function StudentAffairsPage() {
   const [cohortFilter, setCohortFilter] = useStoredState<CohortFilter>('finance.cohort', 'all', ['all', 'regular', 'readd']);
   const [modal, setModal] = useState<{ type: 'payment' | 'dues' | 'history'; student: Student } | null>(null);
 
-  const fetchStudents = useCallback(() =>
-    supabase
+  // `cached`: the first view may start from the remembered data; reloads after a change never do.
+  const fetchStudents = useCallback((cached?: unknown) =>
+    swr('finance', () => supabase
       .from('master_students')
       .select('*')
-      .order('ru_id', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) toast.error(`Could not load students: ${error.message}`);
-        // Graduates stay here only while they still owe money.
-        else setStudents((data as Student[]).filter((s) => isActive(s) || totalDue(s) > 0));
-        setLoading(false);
-      }), [toast]);
+      .order('ru_id', { ascending: false }), ({ data, error }, fresh) => {
+      if (error) { if (fresh) toast.error(`Could not load students: ${error.message}`); }
+      // Graduates stay here only while they still owe money.
+      else setStudents((data as Student[]).filter((s) => isActive(s) || totalDue(s) > 0));
+      setLoading(false);
+    }, { cached: cached === true }), [toast]);
 
   useEffect(() => {
-    fetchStudents();
+    fetchStudents(true);
   }, [fetchStudents]);
+  usePageHold(loading);
 
   const cohorts = useMemo(() => classifyCohorts(students.filter(isActive)), [students]);
   const filteredStudents = useMemo(() => {
@@ -164,7 +167,7 @@ export default function StudentAffairsPage() {
         <SemesterChips value={semesterFilter} onChange={setSemesterFilter} counts={semesterCounts} className="border-b border-slate-100 px-4 py-3" />
 
         {loading ? (
-          <div className="p-12 text-center text-sm text-slate-500">Loading accounts…</div>
+          <SkeletonRows rows={8} />
         ) : (
           <LedgerTable
             students={filteredStudents}
