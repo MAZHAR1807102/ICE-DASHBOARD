@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, BookOpenCheck, ClipboardEdit, GraduationCap, ReceiptText, ShieldCheck, UserRound } from 'lucide-react';
 import Brand from './components/Brand';
@@ -48,13 +49,19 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" aria-hidden />
 
         <header className="relative mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Brand subtitle="Imperial College of Engineering" inverted />
+          <Brand subtitle="Dept. of CSE" inverted />
           <Link href="/login" className="hidden text-sm font-medium text-indigo-50 transition-colors hover:text-white sm:block">Faculty sign in</Link>
         </header>
 
         <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 pb-14 pt-6 sm:px-6">
           <div className="stagger max-w-3xl">
-            <p className="hud-label flex items-center gap-2 !text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Department of Computer Science &amp; Engineering</p>
+            <div className="flex items-center gap-4">
+              <Image src="/ice-logo.png" alt="" width={186} height={262} priority className="h-16 w-auto drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)] sm:h-20" />
+              <div>
+                <p className="font-display text-lg font-semibold uppercase tracking-wide text-white sm:text-2xl">Imperial College of Engineering</p>
+                <p className="hud-label mt-1 flex items-center gap-2 !text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Department of Computer Science &amp; Engineering</p>
+              </div>
+            </div>
             <h1 className="mt-6 text-5xl font-semibold leading-[0.98] tracking-tight text-white sm:text-7xl">
               Your department,<br />
               <span className="bg-gradient-to-r from-volt-400 via-[#d8f3a0] to-[#9fe3ee] bg-clip-text text-transparent">in motion.</span>
