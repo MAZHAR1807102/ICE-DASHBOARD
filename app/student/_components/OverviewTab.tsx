@@ -52,7 +52,7 @@ export default function OverviewTab({ profile, onOpen }: { profile: Profile; onO
               <Check
                 ok={recorded ? attendance >= MIN_ATTENDANCE_PERCENT : null}
                 label={`Attendance at least ${MIN_ATTENDANCE_PERCENT}%`}
-                detail={recorded ? `Currently ${attendance}% across all courses` : 'Not recorded yet — it appears here once your teachers enter attendance'}
+                detail={recorded ? `Currently ${attendance}% across all courses` : 'Not published yet — it appears here once your teachers publish this semester\'s attendance'}
               />
               <Check ok={due <= 0} label="No outstanding dues" detail={due > 0 ? `${taka(due)} still to pay` : 'All fees cleared'} />
             </ul>
@@ -82,7 +82,7 @@ export default function OverviewTab({ profile, onOpen }: { profile: Profile; onO
               })}
             </ul>
           )}
-          <p className="text-[11px] text-slate-400 mt-3">{recorded ? `The grey tick marks the ${MIN_ATTENDANCE_PERCENT}% minimum.` : 'Attendance has not been recorded for this semester yet.'}</p>
+          <p className="text-[11px] text-slate-400 mt-3">{recorded ? `The grey tick marks the ${MIN_ATTENDANCE_PERCENT}% minimum.` : 'Attendance is not published yet for this semester.'}</p>
         </Card>
       </div>
 

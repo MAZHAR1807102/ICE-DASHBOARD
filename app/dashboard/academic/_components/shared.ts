@@ -40,7 +40,8 @@ export async function refreshGlobalAttendance(studentIds: string[]) {
   marks.data.forEach((row) => {
     if (!current.has(`${semesterOf.get(row.student_id)}:${code(row.course_code)}`)) return;
     const list = byStudent.get(row.student_id) ?? [];
-    list.push(Number(row.course_attendance) || 0);
+    // Courses without attendance yet (blank) don't count; with none at all the overall stays blank.
+    if (row.course_attendance !== null) list.push(Number(row.course_attendance) || 0);
     byStudent.set(row.student_id, list);
   });
 
@@ -48,7 +49,7 @@ export async function refreshGlobalAttendance(studentIds: string[]) {
     [...byStudent].map(([id, values]) =>
       supabase
         .from('master_students')
-        .update({ attendance_percentage: Math.round(values.reduce((a, b) => a + b, 0) / values.length) })
+        .update({ attendance_percentage: values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null })
         .eq('id', id),
     ),
   );

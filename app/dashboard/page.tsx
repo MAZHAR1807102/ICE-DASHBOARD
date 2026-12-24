@@ -52,8 +52,10 @@ export default function HodDashboard() {
   const attendance = (s: Student) => s.attendance_percentage || 0;
   const outstanding = everyone.reduce((sum, s) => sum + totalDue(s), 0);
   const owing = everyone.filter((s) => totalDue(s) > 0).length;
-  const avgAttendance = list.length ? Math.round(list.reduce((sum, s) => sum + attendance(s), 0) / list.length) : 0;
-  const atRisk = list.filter((s) => attendance(s) < MIN_ATTENDANCE_PERCENT).length;
+  // Only students whose attendance is published (not blank) count here.
+  const published = list.filter((s) => s.attendance_percentage !== null);
+  const avgAttendance = published.length ? Math.round(published.reduce((sum, s) => sum + attendance(s), 0) / published.length) : 0;
+  const atRisk = published.filter((s) => attendance(s) < MIN_ATTENDANCE_PERCENT).length;
   const escalations = list.map(escalationFor).filter((e): e is Escalation => e !== null);
   const loading = students === null;
 

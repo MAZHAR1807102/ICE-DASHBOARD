@@ -90,7 +90,7 @@ export default function PromoteModal({ students, onClose, onSaved }: { students:
         tally.promote && `${tally.promote} promoted to semester ${semester + 1}`,
         tally.hold && `${tally.hold} held back in semester ${semester}`,
         tally.graduate && `${tally.graduate} graduated`,
-      ].filter(Boolean).join(' · ') + '.\nAttendance, the eligibility override and exam registration start fresh for everyone moved. You can undo this afterwards.',
+      ].filter(Boolean).join(' · ') + '.\nAttendance for the semester they leave is cleared (shown as “not published yet” until teachers enter the new semester’s), and the eligibility override and exam registration start fresh for everyone moved. CT marks are kept. You can undo this afterwards.',
       confirmLabel: 'Apply',
     });
     if (!ok) return;

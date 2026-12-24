@@ -68,7 +68,7 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl sm:text-4xl font-semibold">{student.name}</h1>
                 <span className={`rounded-sm px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${status === 'eligible' ? 'bg-emerald-400/90 text-emerald-950' : status === 'blocked' ? 'bg-rose-400/90 text-rose-950' : 'bg-white/85 text-indigo-900'}`}>
-                  {status === 'eligible' ? '● Exam eligible' : status === 'blocked' ? '● Exam blocked' : '● Attendance not recorded yet'}
+                  {status === 'eligible' ? '● Exam eligible' : status === 'blocked' ? '● Exam blocked' : '● Attendance is not published yet'}
                 </span>
               </div>
               <dl className="mt-3 flex flex-wrap gap-x-7 gap-y-2 text-white">
@@ -99,7 +99,7 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
                 tone={attendance >= MIN_ATTENDANCE_PERCENT ? 'text-emerald-600' : 'text-rose-600'}
               />
             ) : (
-              <Stat label="Attendance" value="—" sub="Not recorded yet" tone="text-slate-400" />
+              <Stat label="Attendance" value="—" sub="Not published yet" tone="text-slate-400" />
             )}
             <Stat label="Fees due" value={taka(due)} sub={due > 0 ? 'Outstanding balance' : 'All clear'} tone={due > 0 ? 'text-rose-600' : 'text-emerald-600'} />
           </div>
