@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import Brand from './Brand';
+import Artwork from './Artwork';
 
 // Split-screen sign-in: brand panel on the left (desktop), form on the right; single column on phones.
 export default function AuthLayout({ title, subtitle, highlights, accent = 'from-indigo-600 via-indigo-600 to-violet-700', children, footer }: {
@@ -14,11 +15,9 @@ export default function AuthLayout({ title, subtitle, highlights, accent = 'from
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <aside className={`relative hidden overflow-hidden bg-gradient-to-br ${accent} p-12 lg:flex lg:flex-col lg:justify-between`}>
-        {/* Flight-deck panel: light dot grid, a hazard-striped band across it, and small labels. */}
-        <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1.2px)] [background-size:16px_16px]" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 bottom-44 w-[150%] -rotate-[9deg]" aria-hidden>
-          <div className="hud-stripes h-10 animate-drift opacity-90 shadow-2xl" />
-        </div>
+        {/* A living artwork: drifting lines that follow the pointer, darkened behind the text. */}
+        <Artwork tone="dark" intensity="bold" className="absolute inset-0 animate-[fade-in_2s_var(--ease-out)_both]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_30%_60%,rgba(10,24,28,0.55),transparent_80%)]" aria-hidden />
         <div className="pointer-events-none absolute right-12 top-12 text-right" aria-hidden>
           <p className="hud-label !text-indigo-200">Access node</p>
           <p className="mt-1 font-display text-5xl font-semibold text-white/90">CSE</p>
@@ -38,8 +37,13 @@ export default function AuthLayout({ title, subtitle, highlights, accent = 'from
       </aside>
 
       <main className="flex flex-col bg-white px-4 py-8 sm:px-8">
+        {/* Phones: the artwork as a band across the top. */}
+        <div className="relative -mx-4 -mt-8 mb-2 h-40 overflow-hidden bg-[radial-gradient(120%_120%_at_80%_0%,#1f4750,#0d1f24)] sm:-mx-8 lg:hidden">
+          <Artwork tone="dark" intensity="bold" className="absolute inset-0" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-volt-500" aria-hidden />
+          <div className="absolute left-4 top-5 sm:left-8"><Brand subtitle="Department of CSE" inverted /></div>
+        </div>
         <div className="flex items-center justify-between">
-          <div className="lg:hidden"><Brand subtitle="Department of CSE" /></div>
           <Link href="/" className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
             <ArrowLeft className="size-4" aria-hidden /> Home
           </Link>

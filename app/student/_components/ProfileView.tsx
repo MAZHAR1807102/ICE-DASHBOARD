@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AnimatedNumber, useSlidingHighlight } from '../../components/motion';
+import Artwork from '../../components/Artwork';
 import { MIN_ATTENDANCE_PERCENT, attendanceRecorded, studentExamStatus } from '../../../utils/eligibility';
 import { academicStanding } from '../../../utils/grades';
 import { DEGREE_CREDITS, isActive, totalDue } from '../../../utils/types';
@@ -54,8 +55,8 @@ export default function ProfileView({ profile, onlineTests }: { profile: Profile
       {/* PROFILE HERO */}
       {/* Like a boarding pass: ink panel, dot grid, a hazard-striped band, a yellow edge, small labels. */}
       <div className="relative overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700">
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1.2px)] [background-size:16px_16px]" />
-        <div aria-hidden className="pointer-events-none absolute -right-32 top-10 hidden w-[55%] -rotate-[24deg] lg:block"><div className="hud-stripes h-8 animate-drift opacity-80" /></div>
+        <Artwork tone="dark" intensity="bold" className="absolute inset-0 animate-[fade-in_2s_var(--ease-out)_both]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(13,31,36,0.6),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" />
         <div className="relative max-w-6xl mx-auto px-4 pt-8 pb-6">
           <p className="hud-label mb-4 flex items-center gap-2 !text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Student record // Dept. of CSE</p>

@@ -10,6 +10,7 @@ import { useSessionUser } from '../../utils/useSessionUser';
 import { DASHBOARD_ACCESS } from '../../utils/auth';
 import { useSlidingHighlight } from '../components/motion';
 import { PageStage } from '../components/PageStage';
+import Artwork from '../components/Artwork';
 
 // Access to /dashboard/* is checked on the server in proxy.ts before this renders,
 // and every query is filtered by the database's Row Level Security policies.
@@ -57,6 +58,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="relative min-h-screen bg-slate-50">
       {/* Flight-deck backdrop: a faint dot grid fading down the page, and a yellow band on the right edge. */}
       <div aria-hidden className="hud-grid pointer-events-none fixed inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none fixed inset-0 [mask-image:radial-gradient(90%_70%_at_80%_0%,black,transparent_85%)]"><Artwork tone="light" intensity="calm" className="animate-[fade-in_2s_var(--ease-out)_both]" /></div>
       <div aria-hidden className="pointer-events-none fixed inset-y-0 right-0 z-40 hidden w-1.5 bg-volt-500 xl:block" />
       <header className={`sticky top-0 z-30 border-b bg-white/80 backdrop-blur-xl transition-[box-shadow,border-color] duration-300 ${scrolled ? 'border-slate-300 shadow-[0_10px_30px_-16px_rgba(33,63,70,0.4)]' : 'border-slate-300/60'}`}>
         <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-volt-500 ${loading ? 'opacity-100' : 'opacity-0 transition-opacity duration-500'}`} style={loading ? { animation: 'nav-progress 2.5s var(--ease-out) forwards' } : undefined} />

@@ -1,31 +1,32 @@
 import Link from 'next/link';
 import { ArrowRight, BookOpenCheck, ClipboardEdit, GraduationCap, ReceiptText, ShieldCheck, UserRound } from 'lucide-react';
 import Brand from './components/Brand';
+import Artwork from './components/Artwork';
 
 const PORTALS = [
   {
     href: '/student-login',
+    no: '01',
     title: 'Student Portal',
     description: 'Results and CGPA, CT marks, attendance, fees and notices.',
     action: 'Student sign in',
     icon: UserRound,
-    accent: 'from-indigo-500 to-violet-600',
   },
   {
     href: '/teacher-login',
+    no: '02',
     title: 'Course Teachers',
     description: 'Enter CT marks for the courses you teach. Sign in with an emailed link.',
     action: 'Teacher sign in',
     icon: ClipboardEdit,
-    accent: 'from-violet-500 to-purple-600',
   },
   {
     href: '/login',
+    no: '03',
     title: 'Faculty Portal',
     description: 'Finance, academic coordination, exams and the department overview.',
     action: 'Faculty sign in',
     icon: ShieldCheck,
-    accent: 'from-slate-700 to-slate-900',
   },
 ];
 
@@ -35,56 +36,72 @@ const FEATURES = [
   { icon: ReceiptText, title: 'Fees & receipts', body: 'Every bill and payment recorded, with a receipt for each.' },
 ];
 
+// The front door: a full-screen living artwork (drifting lines that follow the pointer) on deep ink,
+// the headline over it, and the three portals as glass panels.
 export default function Home() {
   return (
     <div className="min-h-screen bg-white">
-      <div className="relative overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-white">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-200/50 via-violet-200/40 to-sky-200/40 blur-3xl" aria-hidden />
+      <div className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#0d1f24]">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_70%_20%,#1f4750_0%,#122a30_45%,#0a181c_100%)]" aria-hidden />
+        <Artwork tone="dark" intensity="bold" className="absolute inset-0 -z-10 animate-[fade-in_2.4s_var(--ease-out)_both]" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_30%_50%,rgba(10,24,28,0.6),transparent_75%)]" aria-hidden />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" aria-hidden />
 
-        <header className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Brand subtitle="Imperial College of Engineering" />
-          <Link href="/login" className="hidden text-sm font-medium text-slate-600 hover:text-slate-900 sm:block">Faculty sign in</Link>
+        <header className="relative mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Brand subtitle="Imperial College of Engineering" inverted />
+          <Link href="/login" className="hidden text-sm font-medium text-indigo-100/80 transition-colors hover:text-white sm:block">Faculty sign in</Link>
         </header>
 
-        <section className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 text-center sm:px-6 sm:pt-20">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm ring-1 ring-indigo-100">
-            <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden /> Department of Computer Science & Engineering
-          </span>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl">
-            Your department, <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">all in one place</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base text-slate-600 sm:text-lg">
-            Results, attendance, CT marks and fees for students — and the tools staff and teachers use to keep them up to date.
-          </p>
+        <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 pb-14 pt-6 sm:px-6">
+          <div className="stagger max-w-3xl">
+            <p className="hud-label flex items-center gap-2 !text-indigo-200"><span className="size-2 bg-volt-500" aria-hidden />Department of Computer Science &amp; Engineering</p>
+            <h1 className="mt-6 text-5xl font-semibold leading-[0.98] tracking-tight text-white sm:text-7xl">
+              Your department,<br />
+              <span className="bg-gradient-to-r from-volt-400 via-[#d8f3a0] to-[#9fe3ee] bg-clip-text text-transparent">in motion.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base text-indigo-100/80 sm:text-lg">
+              Results, attendance, CT marks and fees for students — and the tools staff and teachers use to keep them up to date.
+            </p>
+          </div>
 
-          <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 text-left md:grid-cols-3">
-            {PORTALS.map(({ href, title, description, action, icon: Icon, accent }) => (
-              <Link key={href} href={href} className="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-slate-300">
-                <span className={`flex size-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${accent}`}>
-                  <Icon className="size-5" aria-hidden />
+          <div className="stagger mt-14 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {PORTALS.map(({ href, no, title, description, action, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="group relative flex flex-col overflow-hidden rounded-md bg-white/[0.06] p-6 ring-1 ring-inset ring-white/15 backdrop-blur-md transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-white/[0.11] hover:ring-volt-400/60"
+              >
+                <span aria-hidden className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-volt-400 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100" />
+                <span className="flex items-center justify-between">
+                  <span className="flex size-10 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/20 transition-colors group-hover:bg-volt-500 group-hover:text-indigo-900">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="font-display text-sm font-semibold tracking-widest text-indigo-200/60">{no}</span>
                 </span>
-                <h2 className="mt-4 text-lg font-semibold text-slate-900">{title}</h2>
-                <p className="mt-1 flex-1 text-sm text-slate-500">{description}</p>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600">
-                  {action} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                <h2 className="mt-5 text-xl font-semibold text-white">{title}</h2>
+                <p className="mt-1 flex-1 text-sm text-indigo-100/70">{description}</p>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-volt-400">
+                  {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                 </span>
               </Link>
             ))}
           </div>
         </section>
+
+        <p className="hud-label relative mx-auto w-full max-w-6xl px-4 pb-6 !text-indigo-200/60 sm:px-6">Move the pointer — the current follows you</p>
       </div>
 
-      <section className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-16 sm:grid-cols-3 sm:px-6">
+      <section className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 py-20 sm:grid-cols-3 sm:px-6">
         {FEATURES.map(({ icon: Icon, title, body }) => (
-          <div key={title}>
+          <div key={title} className="hud-corners relative p-5">
             <Icon className="size-6 text-indigo-600" aria-hidden />
-            <h3 className="mt-3 font-semibold text-slate-900">{title}</h3>
+            <h3 className="mt-3 text-lg font-semibold text-slate-900">{title}</h3>
             <p className="mt-1 text-sm text-slate-500">{body}</p>
           </div>
         ))}
       </section>
 
-      <footer className="border-t border-slate-100 py-8 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-200 py-8 text-center text-xs text-slate-400">
         © {new Date().getFullYear()} Department of CSE · Imperial College of Engineering
       </footer>
     </div>

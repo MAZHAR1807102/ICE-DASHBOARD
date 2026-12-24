@@ -10,6 +10,7 @@ import { EmptyState, Tabs, Skeleton } from '../components/ui';
 import JudgeManager from '../components/judge/JudgeManager';
 import GradeCalculatorButton from '../components/GradeCalculator';
 import MarksSheet, { type TeacherCourse } from './_components/MarksSheet';
+import Artwork from '../components/Artwork';
 
 const savedLabel = (iso: string | null) =>
   iso ? `Saved ${new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'Not submitted';
@@ -37,6 +38,7 @@ export default function TeacherPortal() {
     <div className="relative min-h-screen bg-slate-50 text-slate-800">
       {/* Flight-deck backdrop, as on the dashboard: faint dot grid and a yellow band on the right edge. */}
       <div aria-hidden className="hud-grid pointer-events-none fixed inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none fixed inset-0 [mask-image:radial-gradient(90%_70%_at_80%_0%,black,transparent_85%)]"><Artwork tone="light" intensity="calm" className="animate-[fade-in_2s_var(--ease-out)_both]" /></div>
       <div aria-hidden className="pointer-events-none fixed inset-y-0 right-0 z-40 hidden w-1.5 bg-volt-500 xl:block" />
       <header className="sticky top-0 z-30 border-b border-slate-300/60 bg-white/80 backdrop-blur-xl">
         <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-volt-500" />
