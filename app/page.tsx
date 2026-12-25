@@ -47,7 +47,7 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       <div className="on-dark relative isolate flex min-h-[min(100svh,1080px)] flex-col overflow-hidden bg-[#0d1f24]">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_70%_20%,#1f4750_0%,#122a30_45%,#0a181c_100%)]" aria-hidden />
-        <Artwork tone="dark" intensity="bold" className="absolute inset-0 -z-10 animate-[fade-in_2.4s_var(--ease-out)_both] [mask-image:linear-gradient(90deg,rgba(0,0,0,0.22)_0%,rgba(0,0,0,0.3)_45%,black_80%)] max-md:[mask-image:linear-gradient(180deg,rgba(0,0,0,0.25),rgba(0,0,0,0.35)_70%,black)]" />
+        <Artwork tone="dark" intensity="bold" className="absolute inset-0 -z-10 animate-[fade-in_2.4s_var(--ease-out)_both] [mask-image:linear-gradient(90deg,rgba(0,0,0,0.22)_0%,rgba(0,0,0,0.3)_45%,black_80%)] max-md:[mask-image:linear-gradient(180deg,rgba(0,0,0,0.25)_0%,rgba(0,0,0,0.3)_22%,rgba(0,0,0,0.7)_32%,rgba(0,0,0,0.7)_84%,rgba(0,0,0,0.28)_91%,rgba(0,0,0,0.28)_100%)]" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_28%_48%,rgba(10,24,28,0.7),transparent_80%)]" aria-hidden />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" aria-hidden />
 
@@ -100,18 +100,18 @@ export default function Home() {
           </div>
           <p className="mt-5 text-sm text-indigo-100/90">
             Still stuck?{' '}
-            <a href="mailto:ice.cse.2017@gmail.com" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">ice.cse.2017@gmail.com</a>
+            <a href="mailto:ice.cse.2017@gmail.com" className="whitespace-nowrap font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">ice.cse.2017@gmail.com</a>
             {' · '}
-            <a href="tel:+88041763509" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">041-763509</a>
+            <a href="tel:+88041763509" className="whitespace-nowrap font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">041-763509</a>
           </p>
         </section>
 
-        <p className="hud-label relative mx-auto w-full max-w-6xl px-4 pb-6 !text-[11px] !text-indigo-200/80 sm:px-6">Move the pointer — the current follows you</p>
+        <p className="hud-label relative mx-auto w-full max-w-6xl text-balance px-4 pb-6 !text-[11px] !text-indigo-200/80 sm:px-6">Move the pointer — the current follows you</p>
       </div>
 
       <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6" aria-labelledby="kept-here">
         <div className="flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3">
-          <h2 id="kept-here" className="text-lg font-semibold text-slate-900 sm:text-xl">Inside the Student Portal</h2>
+          <h2 id="kept-here" className="text-balance text-lg font-semibold text-slate-900 sm:text-xl">Inside the Student Portal</h2>
           <Link href="/student-login" className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-900">
             Student sign in <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
           </Link>
@@ -134,7 +134,7 @@ export default function Home() {
           {' · '}
           <a href="mailto:icekhulna@gmail.com" className="hover:text-slate-900 hover:underline">icekhulna@gmail.com</a>
           {' · '}
-          <a href="tel:+88041763509" className="hover:text-slate-900 hover:underline">041-763509</a>
+          <a href="tel:+88041763509" className="whitespace-nowrap hover:text-slate-900 hover:underline">041-763509</a>
         </p>
       </footer>
     </div>
