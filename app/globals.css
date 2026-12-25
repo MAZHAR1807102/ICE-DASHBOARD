@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Laptop-height desktop screens (e.g. 1366x768 with browser chrome): tighter vertical rhythm. */
+@custom-variant short (@media (min-width: 768px) and (max-height: 800px));
 
 /* Look: "flight deck" — icy cyan surfaces, deep slate-teal ink, electric yellow accents, sharp
    corners, hairlines and small technical labels. The Tailwind palettes the pages already use are
