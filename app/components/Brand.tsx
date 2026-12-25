@@ -16,8 +16,8 @@ export default function Brand({ subtitle, href = '/', inverted = false, mark = t
         className={`h-10 w-auto shrink-0 transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-105 ${inverted ? 'drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]' : ''}`}
       />}
       <span className="min-w-0 leading-tight">
-        <span className={`block truncate font-display text-[16px] font-semibold tracking-wide ${inverted ? 'text-white' : 'text-slate-900'}`}>CSE Portal</span>
-        {subtitle && <span className={`block truncate text-[10px] font-bold uppercase tracking-[0.14em] ${inverted ? 'text-indigo-100' : 'text-slate-500'}`}>{subtitle}</span>}
+        <span className={`block truncate font-display text-[17px] font-semibold tracking-wide ${inverted ? 'text-white' : 'text-slate-900'}`}>CSE Portal</span>
+        {subtitle && <span className={`block truncate text-[11px] font-bold uppercase tracking-[0.14em] ${inverted ? 'text-indigo-100' : 'text-slate-500'}`}>{subtitle}</span>}
       </span>
     </Link>
   );

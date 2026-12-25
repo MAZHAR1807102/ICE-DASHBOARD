@@ -48,7 +48,7 @@ const FEATURES = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-white">
-      <div className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#0d1f24]">
+      <div className="on-dark relative isolate flex min-h-[min(100svh,1080px)] flex-col overflow-hidden bg-[#0d1f24]">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_70%_20%,#1f4750_0%,#122a30_45%,#0a181c_100%)]" aria-hidden />
         <Artwork tone="dark" intensity="bold" className="absolute inset-0 -z-10 animate-[fade-in_2.4s_var(--ease-out)_both] [mask-image:linear-gradient(90deg,rgba(0,0,0,0.22)_0%,rgba(0,0,0,0.3)_45%,black_80%)] max-md:[mask-image:linear-gradient(180deg,rgba(0,0,0,0.25),rgba(0,0,0,0.35)_70%,black)]" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_28%_48%,rgba(10,24,28,0.7),transparent_80%)]" aria-hidden />
@@ -60,18 +60,18 @@ export default function Home() {
         </header>
 
         <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
-          <div className="stagger max-w-3xl">
+          <div className="stagger-rise max-w-3xl">
             <div className="flex items-center gap-4">
               <Image src="/ice-logo.png" alt="" width={186} height={262} priority className="h-14 w-auto drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)] sm:h-16" />
               <div>
-                <p className="font-display text-lg font-semibold uppercase tracking-wide text-white sm:text-2xl">Imperial College of Engineering</p>
-                <p className="hud-label mt-1 !text-[11px] !text-indigo-200">Department of Computer Science &amp; Engineering</p>
+                <p className="text-balance font-display text-lg font-semibold uppercase tracking-wide text-white sm:text-2xl">Imperial College of Engineering</p>
+                <p className="hud-label mt-1 text-balance !text-[11px] !text-indigo-200">Department of Computer Science &amp; Engineering</p>
               </div>
             </div>
             <h1 className="mt-6 text-[40px] font-semibold leading-[1] tracking-tight text-white sm:text-[56px]">
               One record<br />for CSE.
             </h1>
-            <p className="mt-4 max-w-xl text-base text-indigo-50/95 sm:text-lg">
+            <p className="mt-4 max-w-xl text-pretty text-base text-indigo-50/95 sm:text-lg">
               Your results, CT marks, attendance and dues, straight from the department — no visit to the office. Teachers and staff keep it up to date here.
             </p>
           </div>
@@ -81,6 +81,8 @@ export default function Home() {
               <Link
                 key={href}
                 href={href}
+                aria-labelledby={`door-${no}`}
+                aria-describedby={`door-${no}-about door-${no}-sign`}
                 className="group relative flex flex-col overflow-hidden rounded-md bg-[#0d1f24]/75 p-6 ring-1 ring-inset ring-white/20 backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-[#13292f]/85 hover:ring-volt-400/60 focus-visible:-translate-y-1 focus-visible:bg-[#13292f]/85 focus-visible:ring-volt-400/60"
               >
                 <span aria-hidden className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-volt-400 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100 group-focus-visible:scale-x-100" />
@@ -88,13 +90,13 @@ export default function Home() {
                   <span className="flex size-10 items-center justify-center rounded-md bg-white/10 text-white ring-1 ring-white/20 transition-colors group-hover:bg-volt-500 group-hover:text-indigo-900 group-focus-visible:bg-volt-500 group-focus-visible:text-indigo-900">
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  <span className="font-display text-sm font-semibold tracking-widest text-indigo-200/80">{no}</span>
+                  <span aria-hidden className="font-display text-sm font-semibold tracking-widest text-indigo-200/80">{no}</span>
                 </span>
-                <h2 className="mt-5 text-xl font-semibold text-white">{title}</h2>
-                <p className="mt-1 flex-1 text-sm text-indigo-50/90">{description}</p>
-                <p className="mt-5 border-t border-white/15 pt-3 text-xs font-medium text-indigo-100/90">{signIn}</p>
-                <p className="mt-1 text-xs text-indigo-100/75 md:min-h-[2lh]">{recover}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors duration-300 group-hover:text-volt-400 group-focus-visible:text-volt-400">
+                <h2 id={`door-${no}`} className="mt-5 text-xl font-semibold text-white">{title}</h2>
+                <p id={`door-${no}-about`} className="mt-1 flex-1 text-pretty text-sm text-indigo-50/90">{description}</p>
+                <p id={`door-${no}-sign`} className="mt-5 border-t border-white/15 pt-3 text-xs font-medium text-indigo-100/90">{signIn}</p>
+                <p className="mt-1 text-pretty text-xs text-indigo-100/75 md:min-h-[2lh]">{recover}</p>
+                <span aria-hidden className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors duration-300 group-hover:text-volt-400 group-focus-visible:text-volt-400">
                   {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" aria-hidden />
                 </span>
               </Link>
@@ -104,19 +106,20 @@ export default function Home() {
             Still stuck?{' '}
             <a href="mailto:icekhulna@gmail.com" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">icekhulna@gmail.com</a>
             {' · '}
-            <a href="tel:041763509" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">041-763509</a>
+            <a href="tel:+88041763509" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">041-763509</a>
           </p>
         </section>
 
-        <p className="hud-label relative mx-auto w-full max-w-6xl px-4 pb-6 !text-indigo-200/80 sm:px-6">Move the pointer — the current follows you</p>
+        <p className="hud-label relative mx-auto w-full max-w-6xl px-4 pb-6 !text-[11px] !text-indigo-200/80 sm:px-6">Move the pointer — the current follows you</p>
       </div>
 
-      <section className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 py-20 sm:grid-cols-3 sm:px-6">
+      <section className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 py-20 sm:grid-cols-3 sm:px-6" aria-labelledby="kept-here">
+        <h2 id="kept-here" className="sr-only">What the portal keeps</h2>
         {FEATURES.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="hud-corners relative p-5">
+          <div key={title} className="hud-corners hud-still relative p-5">
             <Icon className="size-6 text-indigo-600" aria-hidden />
             <h3 className="mt-3 text-lg font-semibold text-slate-900">{title}</h3>
-            <p className="mt-1 text-sm text-slate-500">{body}</p>
+            <p className="mt-1 text-pretty text-sm text-slate-500">{body}</p>
           </div>
         ))}
       </section>
@@ -128,7 +131,7 @@ export default function Home() {
           {' · '}
           <a href="mailto:icekhulna@gmail.com" className="hover:text-slate-900 hover:underline">icekhulna@gmail.com</a>
           {' · '}
-          <a href="tel:041763509" className="hover:text-slate-900 hover:underline">041-763509</a>
+          <a href="tel:+88041763509" className="hover:text-slate-900 hover:underline">041-763509</a>
         </p>
       </footer>
     </div>

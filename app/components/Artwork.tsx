@@ -31,7 +31,7 @@ export default function Artwork({ tone = 'dark', intensity = 'bold', className =
     const volt = '242,234,29';
     const alpha = tone === 'dark' ? (bold ? 0.7 : 0.4) : bold ? 0.42 : 0.13;
     const speed = bold ? 1.9 : 1.2;
-    const frameGap = bold ? 0 : 1000 / 30 - 2; // calm backdrops run at ~30 fps to stay light on laptops
+    const frameGap = bold ? 1000 / 60 - 2 : 1000 / 30 - 2; // bold is capped at ~60 fps (120 Hz screens too); calm backdrops run at ~30 fps
 
     let w = 0, h = 0, dpr = 1;
     const parts: P[] = [];

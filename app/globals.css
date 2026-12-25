@@ -189,6 +189,8 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em }
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--volt);
 }
+/* On deep-ink surfaces the ink outline would vanish; draw it in white. */
+.on-dark :focus-visible { outline-color: #fff }
 
 /* ---------- Flight-deck details ---------- */
 /* Faint dot grid, as on the reference boards. */
@@ -207,6 +209,8 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em }
 .hud-corners::before { top: -1px; left: -1px; border-top: 1.5px solid; border-left: 1.5px solid }
 .hud-corners::after { bottom: -1px; right: -1px; border-bottom: 1.5px solid; border-right: 1.5px solid }
 .hud-corners:hover::before, .hud-corners:hover::after { opacity: 1; width: 14px; height: 14px }
+/* Brackets that only frame (nothing to click) stay put on hover. */
+.hud-still:hover::before, .hud-still:hover::after { opacity: 0.55; width: 9px; height: 9px }
 /* Hazard stripes (the yellow-and-ink band on the wing). */
 .hud-stripes { background: repeating-linear-gradient(135deg, var(--volt) 0 14px, var(--ink) 14px 28px) }
 
