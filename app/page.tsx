@@ -55,7 +55,7 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-y-0 right-0 w-1.5 bg-volt-500" aria-hidden />
 
         <header className="relative mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Brand subtitle="Dept. of CSE" inverted />
+          <Brand inverted mark={false} />
           <Link href="/login" className="hidden text-sm font-medium text-indigo-50 transition-colors hover:text-white sm:block">Faculty sign in</Link>
         </header>
 
