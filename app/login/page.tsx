@@ -48,7 +48,10 @@ export default function LoginPage() {
       title="Run the department from one place."
       subtitle="Faculty sign in"
       highlights={['Billing, payments and receipts', 'Courses, attendance and CT marks', 'Eligibility checks and results']}
-      footer={<>Course teacher entering CT marks? <Link href="/teacher-login" className="font-semibold text-indigo-600 hover:underline">Sign in here</Link></>}
+      footer={<>
+        <p>Course teacher entering CT marks? <Link href="/teacher-login" className="font-semibold text-indigo-600 hover:underline">Sign in here</Link></p>
+        <p className="mt-2">Locked out? Email <a href="mailto:ice.cse.2017@gmail.com" className="font-semibold text-indigo-600 hover:underline">ice.cse.2017@gmail.com</a></p>
+      </>}
     >
       <form className="space-y-5" onSubmit={handleLogin}>
         {error && (
