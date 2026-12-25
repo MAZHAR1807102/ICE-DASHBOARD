@@ -38,8 +38,8 @@ const PORTALS = [
 ];
 
 const FEATURES = [
-  { icon: GraduationCap, title: 'Results & CGPA', body: 'Semester grades published by the exam office, with GPA trends.' },
-  { icon: BookOpenCheck, title: 'Attendance & CT marks', body: 'Per-course attendance and CT marks entered by each teacher.' },
+  { icon: GraduationCap, title: 'Results & CGPA', body: 'Grades appear as soon as the exam office publishes them, with your CGPA by semester.' },
+  { icon: BookOpenCheck, title: 'Attendance & CT marks', body: 'Each teacher enters their own course. To sit the exam you need 60% attendance and no dues, or the academic coordinator’s approval.' },
   { icon: ReceiptText, title: 'Fees & receipts', body: 'Every bill and payment recorded, with a receipt for each.' },
 ];
 
