@@ -11,6 +11,7 @@ const PORTALS = [
     title: 'Student Portal',
     description: 'Results and CGPA, CT marks, attendance, fees, notices and online tests.',
     signIn: 'RU ID and password',
+    recover: 'Forgot it? The academic office resets it.',
     action: 'Student sign in',
     icon: UserRound,
   },
@@ -18,8 +19,9 @@ const PORTALS = [
     href: '/teacher-login',
     no: '02',
     title: 'Course Teachers',
-    description: 'Enter CT marks for the courses you teach.',
+    description: 'Entering CT marks for a course you teach? Start here, even if you also hold an office role.',
     signIn: 'No password: we email you a link',
+    recover: 'No link? Check spam. It only comes if you are listed as the course teacher.',
     action: 'Teacher sign in',
     icon: ClipboardEdit,
   },
@@ -27,8 +29,9 @@ const PORTALS = [
     href: '/login',
     no: '03',
     title: 'Faculty Portal',
-    description: 'Head of department, finance, academic coordinator, exam office and advisors.',
+    description: 'Office work: head of department, finance, academic coordinator, exam office and advisors.',
     signIn: 'Department email and password',
+    recover: 'Locked out? Use the contact below.',
     action: 'Faculty sign in',
     icon: ShieldCheck,
   },
@@ -69,12 +72,12 @@ export default function Home() {
               One record<br />for CSE.
             </h1>
             <p className="mt-4 max-w-xl text-base text-indigo-50/95 sm:text-lg">
-              Results, attendance, CT marks and fees for students — and the tools staff and teachers use to keep them up to date.
+              Your results, CT marks, attendance and dues, straight from the department — no visit to the office. Teachers and staff keep it up to date here.
             </p>
           </div>
 
           <div className="stagger-rise mt-10 grid grid-cols-1 gap-3 md:grid-cols-3">
-            {PORTALS.map(({ href, no, title, description, signIn, action, icon: Icon }) => (
+            {PORTALS.map(({ href, no, title, description, signIn, recover, action, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
@@ -90,6 +93,7 @@ export default function Home() {
                 <h2 className="mt-5 text-xl font-semibold text-white">{title}</h2>
                 <p className="mt-1 flex-1 text-sm text-indigo-50/90">{description}</p>
                 <p className="mt-5 border-t border-white/15 pt-3 text-xs font-medium text-indigo-100/90">{signIn}</p>
+                <p className="mt-1 text-xs text-indigo-100/75 md:min-h-[2lh]">{recover}</p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors duration-300 group-hover:text-volt-400 group-focus-visible:text-volt-400">
                   {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" aria-hidden />
                 </span>
@@ -97,7 +101,7 @@ export default function Home() {
             ))}
           </div>
           <p className="mt-5 text-sm text-indigo-100/90">
-            Trouble signing in? Students: the academic office resets passwords. Anyone else:{' '}
+            Still stuck?{' '}
             <a href="mailto:icekhulna@gmail.com" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">icekhulna@gmail.com</a>
             {' · '}
             <a href="tel:041763509" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">041-763509</a>
