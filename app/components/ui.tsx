@@ -1,6 +1,7 @@
 // Shared design kit: every page builds from these so the whole portal looks like one product.
 import type { LucideIcon } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
+import { cloneElement, isValidElement, useId } from 'react';
 import { AnimatedNumber } from './motion';
 
 export { Tabs, AnimatedNumber } from './motion';
@@ -158,15 +159,23 @@ export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIc
 
 // ---------- Forms ----------
 export const inputClass =
-  'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 transition-[box-shadow,background-color] duration-200 placeholder:text-slate-400 hover:ring-slate-400 focus:shadow-[0_0_0_4px_rgba(99,102,241,0.12)] focus:ring-2 focus:ring-inset focus:ring-indigo-500 focus:outline-none disabled:bg-slate-50';
+  'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-400 transition-[box-shadow,background-color] duration-200 placeholder:text-slate-500 hover:ring-slate-500 focus:shadow-[0_0_0_4px_rgba(33,63,70,0.12)] focus:ring-2 focus:ring-inset focus:ring-indigo-500 focus:outline-none disabled:bg-slate-50';
 
+// The hint sits outside the label (so it isn't read as part of the field's name) and is linked to
+// the field with aria-describedby instead.
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+  const hintId = useId();
+  const control = hint && isValidElement<{ 'aria-describedby'?: string }>(children)
+    ? cloneElement(children, { 'aria-describedby': cx(children.props['aria-describedby'], hintId) })
+    : children;
   return (
-    <label className={cx('block', className)}>
-      <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-    </label>
+    <div className={cx('block', className)}>
+      <label className="block">
+        <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
+        {control}
+      </label>
+      {hint && <p id={hintId} className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
   );
 }
 

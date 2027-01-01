@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LogIn } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
@@ -14,6 +14,9 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<SignInProblem | null>(null);
+  const emailField = useRef<HTMLInputElement>(null);
+  // After a problem, put the keyboard back on the first field (the button was disabled while loading).
+  useEffect(() => { if (problem) emailField.current?.focus(); }, [problem]);
   const [isLoading, setIsLoading] = useState(false);
 
   // Already-signed-in visitors are redirected away from this page by proxy.ts.
@@ -57,12 +60,12 @@ export default function LoginPage() {
       </>}
     >
       <form className="space-y-5" onSubmit={handleLogin}>
-        {problem && <SignInAlert problem={problem} />}
+        {problem && <SignInAlert id="signin-problem" problem={problem} />}
         <Field label="Department email">
-          <input type="email" name="username" required autoComplete="username" autoCapitalize="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} h-11`} />
+          <input ref={emailField} aria-invalid={problem ? true : undefined} aria-describedby={problem ? 'signin-problem' : undefined} type="email" name="username" required autoComplete="username" autoCapitalize="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} h-11`} />
         </Field>
         <Field label="Password">
-          <input type="password" name="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} h-11`} />
+          <input aria-invalid={problem ? true : undefined} aria-describedby={problem ? 'signin-problem' : undefined} type="password" name="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} h-11`} />
         </Field>
         <Button type="submit" size="lg" icon={LogIn} loading={isLoading} className="w-full">Sign in</Button>
       </form>
