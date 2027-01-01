@@ -4,6 +4,8 @@ import { ArrowRight, BookOpenCheck, ClipboardEdit, GraduationCap, ReceiptText, S
 import Brand from './components/Brand';
 import Artwork from './components/Artwork';
 import { HELP_EMAIL } from '../utils/contact';
+import { createClient } from '../utils/supabase-server';
+import { FACULTY_ROLES, ROLE_HOME, roleFromMetadata } from '../utils/auth';
 
 const PORTALS = [
   {
@@ -38,9 +40,28 @@ const FEATURES = [
   { icon: ReceiptText, title: 'Fees & receipts', body: 'Every bill and payment recorded, with a receipt for each.' },
 ];
 
+// Who is visiting: a signed-in visitor gets a way straight back to their portal.
+// Any failure (no cookie, network down) just shows the page signed out.
+async function signedInVisitor() {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    const meta = data?.claims?.app_metadata as { name?: unknown } | undefined;
+    const role = roleFromMetadata(meta);
+    if (!role) return null;
+    const door = role === 'student' ? '/student-login' : role === 'teacher' ? '/teacher-login' : '/login';
+    const place = role === 'student' ? 'your Student Portal' : role === 'teacher' ? 'your courses' : 'the Faculty Portal';
+    const name = typeof meta?.name === 'string' && meta.name.trim() ? meta.name.trim() : null;
+    return { door, place, name, home: ROLE_HOME[role], faculty: FACULTY_ROLES.includes(role) };
+  } catch {
+    return null;
+  }
+}
+
 // The front door: a full-screen living artwork (drifting lines that follow the pointer) on deep ink,
 // the headline over it, and the three portals as glass panels.
-export default function Home() {
+export default async function Home() {
+  const visitor = await signedInVisitor();
   return (
     <div className="min-h-screen bg-white">
       <div className="on-dark relative isolate flex min-h-[min(100svh,1080px)] flex-col overflow-hidden bg-[#0d1f24]">
@@ -51,7 +72,7 @@ export default function Home() {
 
         <header className="relative mx-auto flex h-20 w-full max-w-6xl short:h-16 items-center justify-between px-4 sm:px-6">
           <Brand inverted mark={false} />
-          <Link href="/login" className="hidden text-sm font-medium text-indigo-50 transition-colors hover:text-white sm:block">Faculty sign in</Link>
+          <Link href={visitor?.faculty ? visitor.home : '/login'} className="hidden text-sm font-medium text-indigo-50 transition-colors hover:text-white sm:block">{visitor?.faculty ? 'Faculty Portal' : 'Faculty sign in'}</Link>
         </header>
 
         <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-14 pt-6 sm:px-6 sm:pt-8 short:pb-8 short:pt-1">
@@ -71,11 +92,23 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="stagger-rise mt-10 short:mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
-            {PORTALS.map(({ href, no, title, description, action, icon: Icon }) => (
+          {visitor && (
+            <p className="mt-8 short:mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-indigo-100/90">
+              <span className="min-w-0 break-words">Signed in{visitor.name && <> as <span className="font-semibold text-white">{visitor.name}</span></>}</span>
+              <span aria-hidden className="max-sm:hidden">·</span>
+              <Link href={visitor.home} className="group inline-flex max-sm:basis-full items-center gap-1.5 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                Continue to {visitor.place} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+              </Link>
+            </p>
+          )}
+
+          <div className={`stagger-rise grid grid-cols-1 gap-3 md:grid-cols-3 ${visitor ? 'mt-4' : 'mt-10 short:mt-6'}`}>
+            {PORTALS.map(({ href, no, title, description, action, icon: Icon }) => {
+              const mine = visitor?.door === href;
+              return (
               <Link
                 key={href}
-                href={href}
+                href={mine ? visitor.home : href}
                 aria-labelledby={`door-${no} door-${no}-action`}
                 aria-describedby={`door-${no}-about`}
                 className="group relative flex flex-col overflow-hidden rounded-md bg-[#0d1f24]/75 p-6 short:p-5 ring-1 ring-inset ring-white/20 backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-[#13292f]/85 hover:ring-white/40 focus-visible:-translate-y-1 focus-visible:bg-[#13292f]/85 focus-visible:ring-white/50 active:translate-y-0 active:scale-[0.99] active:duration-100"
@@ -90,10 +123,11 @@ export default function Home() {
                 <h2 id={`door-${no}`} className="mt-5 short:mt-4 text-xl font-semibold text-white">{title}</h2>
                 <p id={`door-${no}-about`} className="mt-1 flex-1 text-pretty text-sm text-indigo-50/90">{description}</p>
                 <span id={`door-${no}-action`} className="mt-5 short:mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-                  {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" aria-hidden />
+                  {mine ? 'Continue' : action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" aria-hidden />
                 </span>
               </Link>
-            ))}
+              );
+            })}
           </div>
           <p className="mt-5 text-sm text-indigo-100/90">
             Can’t sign in?{' '}
