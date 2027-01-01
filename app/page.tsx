@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, BookOpenCheck, ClipboardEdit, GraduationCap, ReceiptText, ShieldCheck, UserRound } from 'lucide-react';
 import Brand from './components/Brand';
 import Artwork from './components/Artwork';
+import { HELP_EMAIL } from '../utils/contact';
 
 const PORTALS = [
   {
@@ -99,8 +100,8 @@ export default function Home() {
             ))}
           </div>
           <p className="mt-5 text-sm text-indigo-100/90">
-            Still stuck?{' '}
-            <a href="mailto:ice.cse.2017@gmail.com" className="whitespace-nowrap font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">ice.cse.2017@gmail.com</a>
+            Can’t sign in?{' '}
+            <a href={`mailto:${HELP_EMAIL}`} className="whitespace-nowrap font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">{HELP_EMAIL}</a>
             {' · '}
             <a href="tel:+88041763509" className="whitespace-nowrap font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">041-763509</a>
           </p>
@@ -132,7 +133,7 @@ export default function Home() {
         <p className="mt-1.5">
           <a href="https://www.imperial.edu.bd" className="hover:text-slate-900 hover:underline">www.imperial.edu.bd</a>
           {' · '}
-          <a href="mailto:icekhulna@gmail.com" className="hover:text-slate-900 hover:underline">icekhulna@gmail.com</a>
+          <a href={`mailto:${HELP_EMAIL}`} className="hover:text-slate-900 hover:underline">{HELP_EMAIL}</a>
           {' · '}
           <a href="tel:+88041763509" className="whitespace-nowrap hover:text-slate-900 hover:underline">041-763509</a>
         </p>
