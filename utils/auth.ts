@@ -9,7 +9,19 @@ export const TEACHER_PORTAL_ROLES: Role[] = ['teacher', ...FACULTY_ROLES];
 
 // Students log in with their RU ID; Supabase Auth needs an email, so we map it to an internal one.
 export const STUDENT_EMAIL_DOMAIN = 'students.ice-portal.local';
-export const studentEmail = (ruId: string) => `${ruId.trim()}@${STUDENT_EMAIL_DOMAIN}`;
+// RU IDs are 10 digits. Bangla keyboards type ০-৯, and pasted IDs often carry spaces.
+const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯';
+export const normalizeRuId = (value: string) =>
+  value.replace(/[০-৯]/g, (d) => String(BANGLA_DIGITS.indexOf(d))).replace(/\s+/g, '');
+export const isRuId = (value: string) => /^\d{10}$/.test(value);
+export const studentEmail = (ruId: string) => `${normalizeRuId(ruId)}@${STUDENT_EMAIL_DOMAIN}`;
+
+// Where each kind of account signs in, so a visitor on the wrong page can be sent to the right one.
+export function signInPageFor(role: Role): { name: string; href: string } {
+  if (role === 'student') return { name: 'Student Portal', href: '/student-login' };
+  if (role === 'teacher') return { name: 'Course Teachers page', href: '/teacher-login' };
+  return { name: 'Faculty Portal', href: '/login' };
+}
 
 // Which roles may open each dashboard section. Anything not listed is open to all faculty.
 export const DASHBOARD_ACCESS: Record<string, Role[]> = {

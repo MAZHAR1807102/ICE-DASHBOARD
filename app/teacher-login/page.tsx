@@ -4,21 +4,31 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Clock, MailCheck, Send } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import SignInAlert, { type SignInProblem } from '../components/SignInAlert';
 import { Button, Field, inputClass } from '../components/ui';
 
 function TeacherLoginForm() {
   const expired = useSearchParams().get('expired') === '1';
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [problem, setProblem] = useState<SignInProblem | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('sending');
-    await fetch('/api/teacher/request-link', {
+    setProblem(null);
+    // The server answers the same way whether or not the address is listed (so it can't be probed);
+    // only a failed request or a server error means the link really didn't go out.
+    const res = await fetch('/api/teacher/request-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
     }).catch(() => null);
+    if (!res?.ok) {
+      setProblem({ text: 'Couldn’t send the link. Check your connection and try again.' });
+      setStatus('idle');
+      return;
+    }
     setStatus('sent');
   };
 
@@ -35,13 +45,14 @@ function TeacherLoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {problem && <SignInAlert problem={problem} />}
       {expired && (
         <div className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-900 ring-1 ring-amber-200" role="alert">
           <Clock className="mt-0.5 size-4 shrink-0" aria-hidden /> That sign-in link has expired or was already used. Request a new one below.
         </div>
       )}
       <Field label="Your email" hint="The address the academic office has on file for your course.">
-        <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} h-11`} placeholder="you@example.com" />
+        <input type="email" name="email" required autoComplete="email" autoCapitalize="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} h-11`} placeholder="you@example.com" />
       </Field>
       <Button type="submit" size="lg" icon={Send} loading={status === 'sending'} className="w-full">Email me a sign-in link</Button>
     </form>

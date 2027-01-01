@@ -1,33 +1,44 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertCircle, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
-import { roleFromMetadata, studentEmail } from '../../utils/auth';
+import { isRuId, normalizeRuId, roleFromMetadata, studentEmail } from '../../utils/auth';
+import SignInAlert, { CONNECTION_PROBLEM, passwordSignInProblem, type SignInProblem } from '../components/SignInAlert';
 import AuthLayout from '../components/AuthLayout';
 import { Button, Field, inputClass } from '../components/ui';
 
 export default function StudentLogin() {
   const [ruId, setRuId] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [problem, setProblem] = useState<SignInProblem | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   // Already-signed-in visitors are redirected away from this page by proxy.ts.
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isRuId(ruId)) {
+      setProblem({ text: 'An RU ID is 10 digits, like 2538520145.' });
+      return;
+    }
     setIsLoading(true);
-    setError('');
+    setProblem(null);
 
-    const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email: studentEmail(ruId),
-      password,
-    });
-
-    if (authError || roleFromMetadata(data.user?.app_metadata) !== 'student') {
-      if (data.session) await supabase.auth.signOut();
-      setError('Invalid RU ID or password.');
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: studentEmail(ruId),
+        password,
+      });
+      const found = passwordSignInProblem(authError, roleFromMetadata(data.user?.app_metadata), ['student'], 'Wrong RU ID or password.');
+      if (found) {
+        if (data.session) await supabase.auth.signOut();
+        setProblem(found);
+        setIsLoading(false);
+        return;
+      }
+    } catch {
+      setProblem(CONNECTION_PROBLEM);
       setIsLoading(false);
       return;
     }
@@ -45,16 +56,12 @@ export default function StudentLogin() {
       footer="Forgot your password? Ask the academic office to reset it."
     >
       <form className="space-y-5" onSubmit={handleLogin}>
-        {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-rose-50 px-3 py-2.5 text-sm text-rose-700 ring-1 ring-rose-200" role="alert">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
-          </div>
-        )}
-        <Field label="RU ID">
-          <input type="text" inputMode="numeric" required value={ruId} onChange={(e) => setRuId(e.target.value)} className={`${inputClass} h-11 tracking-wide`} placeholder="e.g. 2538520145" />
+        {problem && <SignInAlert problem={problem} />}
+        <Field label="RU ID" hint="10 digits">
+          <input type="text" name="username" autoComplete="username" inputMode="numeric" autoCapitalize="off" spellCheck={false} required value={ruId} onChange={(e) => setRuId(normalizeRuId(e.target.value))} className={`${inputClass} h-11 tracking-wide`} placeholder="e.g. 2538520145" />
         </Field>
         <Field label="Password">
-          <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} h-11`} />
+          <input type="password" name="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} h-11`} />
         </Field>
         <Button type="submit" size="lg" icon={LogIn} loading={isLoading} className="w-full">Open my profile</Button>
       </form>
