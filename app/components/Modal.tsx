@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 const WIDTHS = { sm: 'sm:max-w-sm', md: 'sm:max-w-md', lg: 'sm:max-w-lg', xl: 'sm:max-w-3xl', full: 'sm:max-w-6xl' };
@@ -8,6 +9,8 @@ const EXIT_MS = 190;
 
 // Bottom sheet on phones, centred dialog on larger screens. Esc or the X closes it, after a short exit
 // animation (a click outside does not: many dialogs hold unsaved work). The page behind doesn't scroll while it is open.
+// It renders into <body> through a portal: pages glide in with a transform/blur animation, and a
+// `fixed` element inside a transformed ancestor is placed relative to that ancestor, not the screen.
 export default function Modal({
   title,
   description,
@@ -45,7 +48,9 @@ export default function Modal({
     };
   }, []);
 
-  return (
+  // Dialogs open after a click, so the document exists; the guard only keeps server rendering safe.
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <div
       className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-4 ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}
       role="dialog"
@@ -65,6 +70,7 @@ export default function Modal({
         </div>
         <div className="overflow-y-auto overscroll-contain p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
