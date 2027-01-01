@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { classifyCohorts, groupHeadings, matchesCohort, orderByCohort, type CohortFilter } from '../../../utils/cohort';
 import { Ban, Calculator, CalendarCheck, CheckCircle2, Clock, FileBadge, FileStack, FlaskConical, FolderOpen, GraduationCap, History, IdCard, NotebookTabs, ScanSearch, ScrollText, Search, Sheet, Users } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { fetchAll } from '../../../utils/fetch-all';
 import { SkeletonRows, usePageHold } from '../../components/PageStage';
 import { swr } from '../../../utils/swr';
 import { MIN_ATTENDANCE_PERCENT } from '../../../utils/eligibility';
@@ -54,11 +55,12 @@ export default function ExaminationDashboard() {
 
   // `cached`: the first view may start from the remembered data; reloads after a change never do.
   const fetchExamData = useCallback((cached?: unknown) =>
-    swr('exams', () => supabase
+    swr('exams', () => fetchAll<ExamStudent>(() => supabase
       .from('master_students')
       .select('id, college_id, ru_id, name, semester, exam_reg_status, backlogs, internal_marks_status, attendance_percentage, cgpa, credits_earned')
       .eq('status', 'active')
-      .order('college_id', { ascending: true }), ({ data, error }) => {
+      .order('college_id', { ascending: true })
+      .order('id')), ({ data, error }) => {
       if (!error && data) setStudents(data as ExamStudent[]);
       setLoaded(true);
     }, { cached: cached === true }), []);

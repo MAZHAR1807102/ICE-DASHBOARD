@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classifyCohorts, matchesCohort, orderByCohort, type CohortFilter } from '../../../utils/cohort';
 import { AlertTriangle, BadgeCheck, CalendarRange, GraduationCap, Landmark, Search, Wallet } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { fetchAll } from '../../../utils/fetch-all';
 import { SkeletonRows, usePageHold } from '../../components/PageStage';
 import { swr } from '../../../utils/swr';
 import { MIN_ATTENDANCE_PERCENT } from '../../../utils/eligibility';
@@ -33,10 +34,11 @@ export default function StudentAffairsPage() {
 
   // `cached`: the first view may start from the remembered data; reloads after a change never do.
   const fetchStudents = useCallback((cached?: unknown) =>
-    swr('finance', () => supabase
+    swr('finance', () => fetchAll<Student>(() => supabase
       .from('master_students')
       .select('*')
-      .order('ru_id', { ascending: false }), ({ data, error }, fresh) => {
+      .order('ru_id', { ascending: false })
+      .order('id')), ({ data, error }, fresh) => {
       if (error) { if (fresh) toast.error(`Could not load students: ${error.message}`); }
       // Graduates stay here only while they still owe money.
       else setStudents((data as Student[]).filter((s) => isActive(s) || totalDue(s) > 0));

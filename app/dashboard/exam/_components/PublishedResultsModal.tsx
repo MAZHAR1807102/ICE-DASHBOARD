@@ -7,6 +7,7 @@ import { Badge, Button, EmptyState, cx, inputClass } from '../../../components/u
 import { useToast } from '../../../components/Providers';
 import ReasonDialog from './ReasonDialog';
 import { supabase } from '../../../../utils/supabase';
+import { fetchAll } from '../../../../utils/fetch-all';
 
 type Row = { semester: number; exam_key: string; course_code: string; student_id: string; published_at: string; published_by_name: string | null };
 type Publication = {
@@ -19,22 +20,18 @@ type Publication = {
   publishedBy: string | null;
 };
 
-// Reads every row in pages of 1000 (the API's per-request limit).
-async function fetchAll<T>(table: string, columns: string) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from(table).select(columns).range(from, from + 999);
-    if (error) throw error;
-    rows.push(...((data ?? []) as T[]));
-    if (!data || data.length < 1000) return rows;
-  }
+// Every row of a table (paged past the API's 1000-row limit).
+async function allRows<T>(table: string, columns: string) {
+  const { data, error } = await fetchAll<T>(() => supabase.from(table).select(columns).order('id'));
+  if (error) throw error;
+  return data;
 }
 
 // Groups every published grade by sheet (semester + exam).
 async function fetchPublications(): Promise<Publication[]> {
   const [rows, sheets] = await Promise.all([
-    fetchAll<Row>('course_results', 'semester, exam_key, course_code, student_id, published_at, published_by_name'),
-    fetchAll<{ semester: number; exam_key: string; exam_title: string | null }>('semester_results', 'semester, exam_key, exam_title'),
+    allRows<Row>('course_results', 'semester, exam_key, course_code, student_id, published_at, published_by_name'),
+    allRows<{ semester: number; exam_key: string; exam_title: string | null }>('semester_results', 'semester, exam_key, exam_title'),
   ]);
   const groups = new Map<string, Row[]>();
   rows.forEach((r) => {

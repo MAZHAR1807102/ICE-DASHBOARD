@@ -1,4 +1,5 @@
 import { supabase } from '../../../../utils/supabase';
+import { fetchAll } from '../../../../utils/fetch-all';
 import { toCsv } from '../../../../utils/csv';
 import type { Course, Student } from '../../../../utils/types';
 import { ctCount } from '../../../../utils/ct';
@@ -27,7 +28,7 @@ export function attendanceSheetCsv(students: Student[]) {
 export async function refreshGlobalAttendance(studentIds: string[]) {
   if (studentIds.length === 0) return;
   const [marks, studentRows, courseRows] = await Promise.all([
-    supabase.from('ct_marks').select('student_id, course_code, course_attendance').in('student_id', studentIds),
+    fetchAll<{ student_id: string; course_code: string; course_attendance: number | null }>(() => supabase.from('ct_marks').select('student_id, course_code, course_attendance').in('student_id', studentIds).order('student_id').order('course_code')),
     supabase.from('master_students').select('id, semester').in('id', studentIds),
     supabase.from('courses').select('semester, course_code'),
   ]);

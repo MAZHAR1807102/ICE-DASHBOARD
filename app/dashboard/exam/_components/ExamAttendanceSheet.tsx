@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Modal from '../../../components/Modal';
 import { useToast } from '../../../components/Providers';
 import { supabase } from '../../../../utils/supabase';
+import { fetchAll } from '../../../../utils/fetch-all';
 import { isActive, type Course, type Student } from '../../../../utils/types';
 import AttendanceSheetModal from '../../academic/_components/AttendanceSheetModal';
 
@@ -14,7 +15,7 @@ export default function ExamAttendanceSheet({ initialSemester, onClose }: { init
 
   useEffect(() => {
     Promise.all([
-      supabase.from('master_students').select('*'),
+      fetchAll<Student>(() => supabase.from('master_students').select('*').order('id')),
       supabase.from('courses').select('*').order('semester', { ascending: true }),
     ]).then(([s, c]) => {
       if (s.error || c.error) { toast.error(`Could not load data: ${(s.error ?? c.error)!.message}`); return onClose(); }

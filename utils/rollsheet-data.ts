@@ -1,26 +1,24 @@
 // Data shared by the exam-office documents (roll sheet, lab mark sheet): students, results, the
 // course list, and each semester's subject list.
 import { supabase } from './supabase';
+import { fetchAll } from './fetch-all';
 import { isTheoryCode, type RollEntry, type RollSubject } from './rollsheet';
 import type { Course, CourseResult } from './types';
 
 export type SheetStudent = RollEntry['student'];
 export type ExamData = { students: SheetStudent[]; results: CourseResult[]; catalog: Course[] };
 
-async function fetchAll<T>(build: (from: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await build(from);
-    if (error) throw new Error(error.message);
-    rows.push(...((data ?? []) as T[]));
-    if (!data || (data as T[]).length < 1000) return rows;
-  }
+// Every row, or an error thrown (the documents can't be made from part of the data).
+async function allRows<T>(query: Parameters<typeof fetchAll<T>>[0]) {
+  const { data, error } = await fetchAll<T>(query);
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 export async function loadExamData(): Promise<ExamData> {
   const [students, results, catalog] = await Promise.all([
-    fetchAll<SheetStudent>((from) => supabase.from('master_students').select('id, name, ru_id, college_id, semester, name_bn, mother_name, father_name, session').eq('status', 'active').range(from, from + 999)),
-    fetchAll<CourseResult>((from) => supabase.from('course_results').select('*').range(from, from + 999)),
+    allRows<SheetStudent>(() => supabase.from('master_students').select('id, name, ru_id, college_id, semester, name_bn, mother_name, father_name, session').eq('status', 'active').order('id')),
+    allRows<CourseResult>(() => supabase.from('course_results').select('*').order('id')),
     supabase.from('courses').select('*'),
   ]);
   return { students, results, catalog: (catalog.data ?? []) as Course[] };

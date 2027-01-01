@@ -6,6 +6,7 @@ import Modal from '../../../components/Modal';
 import { Button, Field, cx, inputClass, table } from '../../../components/ui';
 import { useToast } from '../../../components/Providers';
 import { supabase } from '../../../../utils/supabase';
+import { fetchAll } from '../../../../utils/fetch-all';
 import { classifyCohorts, orderByCohort } from '../../../../utils/cohort';
 import { isTheoryCode, semesterTitle } from '../../../../utils/rollsheet';
 import { ctCount } from '../../../../utils/ct';
@@ -40,7 +41,7 @@ export default function CustomCaSheetModal({ onClose }: { onClose: () => void })
 
   useEffect(() => {
     Promise.all([
-      supabase.from('master_students').select('id, name, ru_id, college_id, semester').eq('status', 'active'),
+      fetchAll<Person>(() => supabase.from('master_students').select('id, name, ru_id, college_id, semester').eq('status', 'active').order('id')),
       supabase.from('courses').select('*').order('course_code'),
     ]).then(([s, c]) => {
       if (s.error || c.error) return toast.error(`Could not load data: ${(s.error ?? c.error)!.message}`);

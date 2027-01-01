@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Download, Eye, GraduationCap, Search, Trophy, Wallet } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { fetchAll } from '../../../utils/fetch-all';
 import { SkeletonRows, usePageHold } from '../../components/PageStage';
 import { swr } from '../../../utils/swr';
 import { toCsv } from '../../../utils/csv';
@@ -21,12 +22,13 @@ export default function AlumniPage() {
   const [year, setYear] = useState('All');
 
   useEffect(() => {
-    swr('alumni', () => supabase
+    swr('alumni', () => fetchAll<Student>(() => supabase
       .from('master_students')
       .select('*')
       .eq('status', 'graduated')
       .order('graduated_at', { ascending: false })
-      .order('ru_id', { ascending: true }), ({ data, error }, fresh) => {
+      .order('ru_id', { ascending: true })
+      .order('id')), ({ data, error }, fresh) => {
       if (error && fresh) toast.error(`Could not load alumni: ${error.message}`);
       setAlumni((data ?? []) as Student[]);
     });

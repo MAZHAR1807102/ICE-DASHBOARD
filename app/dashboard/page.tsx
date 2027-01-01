@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, BookOpenCheck, CalendarCheck, ClipboardCheck, GraduationCap, ShieldCheck, Users, UsersRound, Wallet } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
+import { fetchAll } from '../../utils/fetch-all';
 import { SkeletonRows, usePageHold } from '../components/PageStage';
 import { swr } from '../../utils/swr';
 import { MIN_ATTENDANCE_PERCENT } from '../../utils/eligibility';
@@ -40,7 +41,7 @@ export default function HodDashboard() {
 
   useEffect(() => {
     swr('overview', () => Promise.all([
-      supabase.from('master_students').select('*'),
+      fetchAll<Student>(() => supabase.from('master_students').select('*').order('id')),
       supabase.from('courses').select('id', { count: 'exact', head: true }),
     ]), ([studentRes, courseRes]) => {
       setStudents((studentRes.data as Student[]) ?? []);

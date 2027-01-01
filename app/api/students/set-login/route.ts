@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '../../../../utils/supabase-server';
+import type { User } from '@supabase/supabase-js';
 import { createAdminClient } from '../../../../utils/supabase-admin';
 import { studentEmail } from '../../../../utils/auth';
 
@@ -34,14 +35,27 @@ export async function POST(request: Request) {
     const email = studentEmail(String(student.ru_id).trim());
     const appMetadata = { role: 'student', name: student.name ?? '', student_id: student.id };
 
-    // An existing login belongs to this student, or carries their RU ID.
-    let existing: { id: string; email?: string } | undefined;
-    for (let page = 1; !existing; page++) {
+    // This student's own login, and any login already signing in with this RU ID. Every page is read
+    // before deciding: the student's own login may sit on a later page than the RU ID match.
+    let own: User | undefined;
+    let sameRuId: User | undefined;
+    for (let page = 1; ; page++) {
       const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
       if (error) throw error;
-      existing = data.users.find((u) => u.app_metadata?.student_id === student.id) ?? data.users.find((u) => u.email?.toLowerCase() === email);
+      own ??= data.users.find((u) => u.app_metadata?.student_id === student.id);
+      sameRuId ??= data.users.find((u) => u.email?.toLowerCase() === email);
       if (data.users.length < 1000) break;
     }
+
+    // RU IDs aren't unique in the roster, so a typo can repeat another student's. Their login is
+    // theirs: never move it, rename it or reset its password for this student.
+    const takenBy: unknown = sameRuId?.app_metadata?.student_id;
+    if (sameRuId && sameRuId.id !== own?.id && takenBy && takenBy !== student.id) {
+      return NextResponse.json({
+        error: `RU ID ${student.ru_id} is already another student's login. Check the RU ID — two students can't share one.`,
+      }, { status: 409 });
+    }
+    const existing = own ?? sameRuId;
 
     if (existing) {
       const { error: updateError } = await admin.auth.admin.updateUserById(existing.id, {

@@ -6,6 +6,7 @@ import Modal from '../../../components/Modal';
 import { Badge, Button, Field, cx, inputClass, table } from '../../../components/ui';
 import { useToast } from '../../../components/Providers';
 import { supabase } from '../../../../utils/supabase';
+import { fetchAll } from '../../../../utils/fetch-all';
 import { classifyCohorts, orderByCohort } from '../../../../utils/cohort';
 import { ctCount, ctMax } from '../../../../utils/ct';
 import { isTheoryCode, semesterTitle } from '../../../../utils/rollsheet';
@@ -37,11 +38,11 @@ export default function CaSheetModal({ onClose, onCustom }: { onClose: () => voi
 
   useEffect(() => {
     Promise.all([
-      supabase.from('master_students').select('id, name, ru_id, college_id, semester').eq('status', 'active'),
+      fetchAll<Person>(() => supabase.from('master_students').select('id, name, ru_id, college_id, semester').eq('status', 'active').order('id')),
       supabase.from('courses').select('*').order('course_code'),
-      supabase.from('ct_marks').select('*'),
+      fetchAll<CtMark>(() => supabase.from('ct_marks').select('*').order('student_id').order('course_code')),
     ]).then(([s, c, m]) => {
-      if (s.error || c.error) return toast.error(`Could not load data: ${(s.error ?? c.error)!.message}`);
+      if (s.error || c.error || m.error) return toast.error(`Could not load data: ${(s.error ?? c.error ?? m.error)!.message}`);
       setStudents((s.data ?? []) as Person[]);
       setCourses((c.data ?? []) as Course[]);
       setMarks((m.data ?? []) as CtMark[]);

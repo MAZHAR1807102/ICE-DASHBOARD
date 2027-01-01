@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classifyCohorts, matchesCohort, orderByCohort, type CohortFilter } from '../../../utils/cohort';
 import { ArrowUpCircle, BookOpen, CalendarCheck, ClipboardList, GraduationCap, FileInput, Megaphone, UserPlus, UsersRound } from 'lucide-react';
 import { supabase } from '../../../utils/supabase';
+import { fetchAll } from '../../../utils/fetch-all';
 import { SkeletonRows, usePageHold } from '../../components/PageStage';
 import { swr } from '../../../utils/swr';
 import { SEMESTERS, isActive, isRunning, type Course, type CtMark, type Notice, type Student, type Teacher } from '../../../utils/types';
@@ -48,7 +49,7 @@ export default function AcademicDashboard() {
   // `cached`: the first view may start from the remembered data; reloads after a change never do.
   const loadData = useCallback((cached?: boolean) =>
     swr('academic', () => Promise.all([
-      supabase.from('master_students').select('*').order('ru_id', { ascending: false }),
+      fetchAll<Student>(() => supabase.from('master_students').select('*').order('ru_id', { ascending: false }).order('id')),
       supabase.from('courses').select('*').order('semester', { ascending: true }),
       supabase.from('department_notices').select('*').order('created_at', { ascending: false }),
       supabase.from('teachers').select('*').order('name'),
