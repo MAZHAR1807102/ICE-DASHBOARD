@@ -81,7 +81,7 @@ export default function ExaminationDashboard() {
   const handleCheckEligibility = async () => {
     const ok = await confirm({
       title: 'Run the eligibility check?',
-      body: `Students in ${selectedSemester === 'All' ? 'all semesters' : `semester ${selectedSemester}`} with attendance below ${MIN_ATTENDANCE_PERCENT}% or unpaid dues are marked Blocked, unless the academic office has approved an override.`,
+      body: `Students in ${selectedSemester === 'All' ? 'all semesters' : `semester ${selectedSemester}`} with attendance below ${MIN_ATTENDANCE_PERCENT}% or unpaid dues are marked Blocked, unless the academic office has approved an override. Students whose attendance isn’t entered yet are checked for dues only.`,
       confirmLabel: 'Run check',
     });
     if (!ok) return;

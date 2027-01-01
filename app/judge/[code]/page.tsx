@@ -10,7 +10,7 @@ import CodeEditor from '../../components/judge/CodeEditor';
 import { Badge, Button, Card, Field, cx, inputClass } from '../../components/ui';
 import { useConfirm, useToast } from '../../components/Providers';
 import { supabase } from '../../../utils/supabase';
-import { KINDS, LANGUAGES, VERDICTS, isFinal, isTimedKind, type LanguageId, type ShownProblem, type TestKind } from '../../../utils/judge';
+import { KINDS, LANGUAGES, SUBMIT_GRACE_SECONDS, VERDICTS, isFinal, isTimedKind, type LanguageId, type ShownProblem, type TestKind } from '../../../utils/judge';
 import type { ShownSubmission, TestView } from '../../../utils/judge-server';
 
 type Info = {
@@ -233,12 +233,19 @@ function Workspace({ code, token, initial, onView, onBlocked }: { code: string; 
     onBlocked: () => { leaving.current = true; onBlocked(); },
   });
 
-  // Clock; when time is up the server says the test is over.
+  // Clock; when time is up the server says the test is over. It keeps taking submissions for the
+  // grace period, so ask only once that has passed, then every 5 s until it answers — not every
+  // second from the deadline on (a whole class doing that at once floods the server).
+  const lastEndCheck = useRef(0);
   useEffect(() => {
     const id = setInterval(() => {
       const t = Date.now();
       setNow(t);
-      if (deadline !== null && t + offset > deadline + 1000 && !leaving.current) refresh();
+      const over = deadline !== null && t + offset > deadline + (SUBMIT_GRACE_SECONDS + 1) * 1000;
+      if (over && !leaving.current && t - lastEndCheck.current >= 5000) {
+        lastEndCheck.current = t;
+        refresh();
+      }
     }, 1000);
     return () => clearInterval(id);
   }, [deadline, offset, refresh]);

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '../../../../utils/supabase-server';
 import { isExamEligible } from '../../../../utils/eligibility';
+import { totalDue } from '../../../../utils/types';
 
 export async function POST(request: Request) {
   const auth = await requireRole(['exam', 'hod']);
@@ -26,14 +27,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'No students found.' }, { status: 404 });
     }
 
-    // 2. Apply the department rule (see utils/eligibility.ts)
+    // 2. Apply the department rule (see utils/eligibility.ts). Attendance that hasn't been entered
+    // yet is no reason to block — the student portal shows "waiting" and fines skip it too — but
+    // dues still block.
+    const waiting = students.filter(s => s.attendance_percentage === null && !s.eligibility_override);
+    const shouldBlock = (s: (typeof students)[number]) => s.attendance_percentage === null && !s.eligibility_override
+      ? totalDue(s) > 0
+      : !isExamEligible({ attendance_percentage: s.attendance_percentage, eligibility_override: s.eligibility_override, total_due: totalDue(s) });
     const toBlock = students
       .filter(s => s.exam_reg_status !== 'Blocked')
-      .filter(s => !isExamEligible({
-        attendance_percentage: s.attendance_percentage,
-        eligibility_override: s.eligibility_override,
-        total_due: (s.monthly_due || 0) + (s.semester_due || 0) + (s.exam_due || 0) + (s.attendance_fine || 0),
-      }))
+      .filter(shouldBlock)
       .map(s => s.id);
 
     // 3. Block them in a single update
@@ -48,7 +51,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ 
       success: true, 
-      message: `Eligibility check complete. ${blockedCount} students were automatically blocked.` 
+      message: `Eligibility check complete. ${blockedCount} student${blockedCount === 1 ? ' was' : 's were'} blocked.`
+        + (waiting.length ? ` ${waiting.length} ha${waiting.length === 1 ? 's' : 've'} no attendance entered yet, so only their dues were checked — run the check again once it is in.` : ''),
     }, { status: 200 });
 
   } catch (error) {
