@@ -78,7 +78,7 @@ export default function Home() {
                 href={href}
                 aria-labelledby={`door-${no} door-${no}-action`}
                 aria-describedby={`door-${no}-about`}
-                className="group relative flex flex-col overflow-hidden rounded-md bg-[#0d1f24]/75 p-6 short:p-5 ring-1 ring-inset ring-white/20 backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-[#13292f]/85 hover:ring-volt-400/60 focus-visible:-translate-y-1 focus-visible:bg-[#13292f]/85 focus-visible:ring-volt-400/60"
+                className="group relative flex flex-col overflow-hidden rounded-md bg-[#0d1f24]/75 p-6 short:p-5 ring-1 ring-inset ring-white/20 backdrop-blur-xl transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-[#13292f]/85 hover:ring-white/40 focus-visible:-translate-y-1 focus-visible:bg-[#13292f]/85 focus-visible:ring-white/50 active:translate-y-0 active:scale-[0.99] active:duration-100"
               >
                 <span aria-hidden className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-volt-400 transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-x-100 group-focus-visible:scale-x-100" />
                 <span className="flex items-center justify-between">
@@ -89,7 +89,7 @@ export default function Home() {
                 </span>
                 <h2 id={`door-${no}`} className="mt-5 short:mt-4 text-xl font-semibold text-white">{title}</h2>
                 <p id={`door-${no}-about`} className="mt-1 flex-1 text-pretty text-sm text-indigo-50/90">{description}</p>
-                <span id={`door-${no}-action`} className="mt-5 short:mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors duration-300 group-hover:text-volt-400 group-focus-visible:text-volt-400">
+                <span id={`door-${no}-action`} className="mt-5 short:mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
                   {action} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" aria-hidden />
                 </span>
               </Link>
