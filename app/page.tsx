@@ -113,9 +113,9 @@ export default function Home() {
             Student sign in <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
           </Link>
         </div>
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:-mx-5 sm:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="hud-corners hud-still relative p-5">
+          <div key={title} className="hud-corners hud-still relative py-5 pr-5">
             <Icon className="size-6 text-indigo-600" aria-hidden />
             <h3 className="mt-3 text-lg font-semibold text-slate-900">{title}</h3>
             <p className="mt-1 text-pretty text-sm text-slate-500">{body}</p>
