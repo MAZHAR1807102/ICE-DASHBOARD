@@ -21,8 +21,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CSE Department Portal | Imperial College of Engineering",
-  description: "Student management for the Department of CSE: finance, academics, exams and the student portal.",
+  // Same name the page shows: "CSE Portal". Inner pages set a short title and get " · CSE Portal".
+  title: {
+    default: "CSE Portal · Department of CSE, Imperial College of Engineering",
+    template: "%s · CSE Portal",
+  },
+  description: "Your results, CT marks, attendance and dues, straight from the Department of CSE, Imperial College of Engineering — no visit to the office.",
+  applicationName: "CSE Portal",
 };
 
 export const viewport: Viewport = { themeColor: "#213f46" };
