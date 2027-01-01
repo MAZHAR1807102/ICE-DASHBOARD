@@ -6,6 +6,7 @@ import { LogIn } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 import { FACULTY_ROLES, ROLE_HOME, roleFromMetadata } from '../../utils/auth';
 import AuthLayout from '../components/AuthLayout';
+import HelpEmail from '../components/HelpEmail';
 import SignInAlert, { CONNECTION_PROBLEM, passwordSignInProblem, type SignInProblem } from '../components/SignInAlert';
 import { Button, Field, inputClass } from '../components/ui';
 
@@ -52,7 +53,7 @@ export default function LoginPage() {
       highlights={['Billing, payments and receipts', 'Courses, attendance and CT marks', 'Eligibility checks and results']}
       footer={<>
         <p>Course teacher entering CT marks? <Link href="/teacher-login" className="font-semibold text-indigo-600 hover:underline">Sign in here</Link></p>
-        <p className="mt-2">Locked out? Email <a href="mailto:ice.cse.2017@gmail.com" className="font-semibold text-indigo-600 hover:underline">ice.cse.2017@gmail.com</a></p>
+        <p className="mt-2">Locked out? Email <HelpEmail /></p>
       </>}
     >
       <form className="space-y-5" onSubmit={handleLogin}>

@@ -6,6 +6,7 @@ import { supabase } from '../../utils/supabase';
 import { isRuId, normalizeRuId, roleFromMetadata, studentEmail } from '../../utils/auth';
 import SignInAlert, { CONNECTION_PROBLEM, passwordSignInProblem, type SignInProblem } from '../components/SignInAlert';
 import AuthLayout from '../components/AuthLayout';
+import HelpEmail from '../components/HelpEmail';
 import { Button, Field, inputClass } from '../components/ui';
 
 export default function StudentLogin() {
@@ -53,7 +54,10 @@ export default function StudentLogin() {
       subtitle="Student sign in"
       accent="from-violet-600 via-indigo-600 to-indigo-700"
       highlights={['Results history and CGPA', 'CT marks and attendance for every course', 'Fees, payments and receipts']}
-      footer="Forgot your password? Ask the academic office to reset it."
+      footer={<>
+        <p>Forgot your password? The academic office resets it.</p>
+        <p className="mt-2">Or email <HelpEmail /></p>
+      </>}
     >
       <form className="space-y-5" onSubmit={handleLogin}>
         {problem && <SignInAlert problem={problem} />}

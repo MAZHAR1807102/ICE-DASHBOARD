@@ -1,9 +1,11 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Clock, MailCheck, Send } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import HelpEmail from '../components/HelpEmail';
 import SignInAlert, { type SignInProblem } from '../components/SignInAlert';
 import { Button, Field, inputClass } from '../components/ui';
 
@@ -66,7 +68,10 @@ export default function TeacherLoginPage() {
       subtitle="Teacher sign in"
       accent="from-indigo-700 via-violet-700 to-purple-700"
       highlights={['Only your own courses and students', 'Type marks or upload a spreadsheet', 'No password — we email you a one-time link']}
-      footer="Office staff sign in from the faculty page."
+      footer={<>
+        <p>No link after a few minutes? Check spam, or email <HelpEmail /></p>
+        <p className="mt-2">Office staff sign in from the <Link href="/login" className="font-semibold text-indigo-600 hover:underline">faculty page</Link>.</p>
+      </>}
     >
       <Suspense>
         <TeacherLoginForm />

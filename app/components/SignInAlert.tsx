@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AlertCircle } from 'lucide-react';
 import { type Role, signInPageFor } from '../../utils/auth';
+import { HELP_EMAIL } from '../../utils/contact';
 
 // What went wrong at sign-in, in words the visitor can act on, with a way out when there is one.
 export type SignInProblem = { text: string; link?: { href: string; label: string } };
@@ -20,7 +21,7 @@ export function passwordSignInProblem(
     if (!error.status || error.status >= 500) return CONNECTION_PROBLEM;
     return { text: invalidText };
   }
-  if (!role) return { text: 'This account isn’t set up for the portal yet. Email ice.cse.2017@gmail.com.' };
+  if (!role) return { text: `This account isn’t set up for the portal yet. Email ${HELP_EMAIL}.` };
   if (!allowed.includes(role)) {
     const page = signInPageFor(role);
     return { text: `This account signs in on the ${page.name}.`, link: { href: page.href, label: `Go to the ${page.name}` } };
